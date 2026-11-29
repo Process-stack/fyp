@@ -7,10 +7,10 @@ import {
   Layers3,
   ShieldCheck
 } from "lucide-react";
-import AnalysisResults from "../components/AnalysisResults.jsx";
-import ComparePanel from "../components/ComparePanel.jsx";
-import HistoryPanel from "../components/HistoryPanel.jsx";
-import UploadForm from "../components/UploadForm.jsx";
+import AnalysisResults from "../components/AnalysisResults";
+import ComparePanel from "../components/ComparePanel";
+import HistoryPanel from "../components/HistoryPanel";
+import UploadForm from "../components/UploadForm";
 import {
   compareAnalyses,
   deleteAnalysis,
@@ -20,7 +20,7 @@ import {
   requestAdvisory,
   runFairness,
   submitAnalysis
-} from "../services/api.js";
+} from "../services/api";
 
 function App() {
   const [history, setHistory] = useState([]);
