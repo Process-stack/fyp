@@ -2,14 +2,16 @@
 
 A MERN application for deterministic resume-to-job-description evaluation, with sentence-level evidence, ATS and formatting indicators, counterfactual name-masking audit, history, comparison, PDF reports, and an optional user-triggered AI advisory.
 
-## Local setup (macOS)
+## Setup (macOS)
 
-Requirements: Node.js 20 or newer, npm, and Docker Desktop (or a local MongoDB 7-compatible server).
+Requirements: Node.js 20 or newer, npm, and a MongoDB Atlas cluster.
 
-1. Copy `server/.env.example` to `server/.env`. The defaults work with the included MongoDB compose service.
-2. Start MongoDB with `docker compose up -d mongo`. Alternatively, start your local MongoDB and set `MONGODB_URI` in `server/.env`.
+1. Copy `server/.env.example` to `server/.env`.
+2. In MongoDB Atlas, create a database user and allow your client IP in Network Access. Replace the `MONGODB_URI` example in `server/.env` with your cluster connection string. URL-encode special characters in the database user's password.
 3. From the project root, run `npm install`, then `npm run dev`.
 4. Open [http://localhost:5173](http://localhost:5173). The API runs at [http://localhost:5001](http://localhost:5001).
+
+On startup, the API prints its listening address and health-check URL, then reports whether the MongoDB Atlas connection succeeded. If the connection fails, check the `MONGODB_URI`, Atlas database user, and Network Access IP allowlist.
 
 To production-build the frontend, run `npm run build`; start the API with `npm start`. The API serves JSON only; deploy the generated `client/dist` separately or configure a reverse proxy.
 

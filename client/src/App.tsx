@@ -1,4 +1,4 @@
-import WorkspacePage from "./pages/WorkspacePage.jsx";
+import WorkspacePage from "./pages/WorkspacePage";
 
 export default function App() {
   return <WorkspacePage />;

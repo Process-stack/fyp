@@ -6,22 +6,28 @@ import { connectDatabase } from "./config/database.js";
 const app = createApp();
 const port = Number(process.env.PORT || 5001);
 
-try {
-  await connectDatabase(process.env.MONGODB_URI);
-  app.locals.databaseReady = true;
-  const server = app.listen(port, "127.0.0.1", () => {
-    console.log(`Resume analysis API listening on http://127.0.0.1:${port}`);
-  });
+const server = app.listen(port, "127.0.0.1", async () => {
+  console.log(`Resume analysis API listening on http://127.0.0.1:${port}`);
+  console.log(`Health check: http://127.0.0.1:${port}/api/health`);
 
-  for (const signal of ["SIGINT", "SIGTERM"]) {
-    process.on(signal, () => {
-      server.close(async () => {
-        await mongoose.disconnect();
-        process.exit(0);
-      });
+  try {
+    await connectDatabase(process.env.MONGODB_URI);
+    app.locals.databaseReady = true;
+    console.log("MongoDB Atlas connection successful.");
+  } catch (error) {
+    console.error(`MongoDB Atlas connection failed: ${error.message}`);
+    console.error("Check MONGODB_URI and your Atlas database user and Network Access settings.");
+    server.close(() => {
+      process.exitCode = 1;
     });
   }
-} catch (error) {
-  console.error(`Could not start the API: ${error.message}`);
-  process.exitCode = 1;
+});
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    server.close(async () => {
+      await mongoose.disconnect();
+      process.exit(0);
+    });
+  });
 }

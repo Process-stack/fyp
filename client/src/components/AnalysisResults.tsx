@@ -1,5 +1,5 @@
 import { AlertCircle, Check, Download, FileSearch, Scale, Sparkles } from "lucide-react";
-import ScoreRing from "./ScoreRing.jsx";
+import ScoreRing from "./ScoreRing";
 
 const pillarNames = {
   relevance: "Job relevance",
