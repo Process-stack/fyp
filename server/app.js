@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import authRoutes from "./routes/authRoutes.js";
 import analysisRoutes from "./routes/analysisRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -15,6 +17,7 @@ export function createApp() {
   app.use(helmet());
   app.use(
     cors({
+      credentials: true,
       origin(origin, callback) {
         if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
         callback(Object.assign(new Error("Origin is not allowed by CORS."), { status: 403 }));
@@ -22,6 +25,7 @@ export function createApp() {
     })
   );
   app.use(express.json({ limit: "64kb" }));
+  app.use(cookieParser());
   app.use(
     "/api",
     rateLimit({
@@ -34,6 +38,7 @@ export function createApp() {
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok", database: req.app.locals.databaseReady ? "connected" : "disconnected" });
   });
+  app.use("/api/auth", authRoutes);
   app.use("/api/analyses", analysisRoutes);
   app.use((req, res) => res.status(404).json({ error: "Endpoint was not found." }));
   app.use(errorHandler);
