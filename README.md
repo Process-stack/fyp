@@ -6,7 +6,7 @@ A MERN application for deterministic resume-to-job-description evaluation, with 
 
 Requirements: Node.js 20 or newer, npm, and a MongoDB Atlas cluster.
 
-1. Copy `server/.env.example` to `server/.env`.
+1. Copy `server/.env.example` to `server/.env`. Set `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` to different randomly generated secrets of at least 32 characters (for example, generate each with `openssl rand -base64 48`).
 2. In MongoDB Atlas, create a database user and allow your client IP in Network Access. Replace the `MONGODB_URI` example in `server/.env` with your cluster connection string. URL-encode special characters in the database user's password.
 3. From the project root, run `npm install`, then `npm run dev`.
 4. Open [http://localhost:5173](http://localhost:5173). The API runs at [http://localhost:5001](http://localhost:5001).
@@ -21,15 +21,28 @@ The overall score is the weighted mean of three deterministic 0–100 pillars: j
 
 The fairness tool performs a *within-resume name-masking sensitivity check*. It reports score invariance; it is not demographic parity, a causal fairness guarantee, or evidence that the system is fair across applicants. Names are masked heuristically, and no demographic attributes are inferred.
 
+## Authentication
+
+- `POST /api/auth/register` — JSON fields `firstName`, `lastName`, `dob`, `address`, `email`, `password`, and `confirmPassword`; creates a `user` account and signs it in.
+- `POST /api/auth/login` — JSON `{ "email": "...", "password": "..." }`.
+- `POST /api/auth/refresh` — rotates the refresh token and issues a new access token.
+- `POST /api/auth/logout` — revokes the current refresh token and clears auth cookies.
+- `GET /api/auth/me` — returns the signed-in user's profile.
+
+The access JWT expires after one day; the refresh JWT expires after seven days and is rotated on refresh. Both JWTs include the user's ID, email, and role and are stored in HttpOnly cookies, so frontend JavaScript cannot read them directly. The API returns profile details from registration/login and `/me`; clients making cross-origin requests must send credentials. Cookies use `Secure` in production and `SameSite=Lax`.
+
+Passwords are bcrypt-hashed before storage; password hashes and refresh-token hashes are excluded from normal user queries. Registration always assigns the `user` role. Set independent, random `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values before using authentication.
+
 ## Privacy and safety
 
-This educational prototype has no authentication or tenant isolation. Anyone who can reach the API can view or delete stored analysis history. Do not expose it to the public internet or upload real applicants' resumes without adding access control, consent, retention/deletion policies, and a privacy/security review. Extracted resume text and analysis results are stored in MongoDB so history, fairness checks, and advisory remain available. Uploaded files are processed in memory and are not written to `server/uploads`.
+Analysis endpoints are not yet restricted to authenticated users and do not have tenant isolation. Anyone who can reach the API can view or delete stored analysis history. Do not expose it to the public internet or upload real applicants' resumes without adding per-user access control, consent, retention/deletion policies, and a privacy/security review. Extracted resume text and analysis results are stored in MongoDB so history, fairness checks, and advisory remain available. Uploaded files are processed in memory and are not written to `server/uploads`.
 
 The advisory is disabled unless `OPENAI_API_KEY` is configured and the user explicitly requests it. That action sends the saved resume text and job description to the configured OpenAI API; do not enable it for sensitive data without appropriate consent and governance. Its output is non-authoritative and does not change deterministic scores.
 
 ## API overview
 
 - `GET /api/health` — service/database status
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me` — registration and cookie-based authentication
 - `POST /api/analyses` — multipart `resume` + `jobDescription`; optional JSON `weights`
 - `GET /api/analyses` and `GET /api/analyses/:id` — persisted history and details
 - `DELETE /api/analyses/:id` — remove an analysis

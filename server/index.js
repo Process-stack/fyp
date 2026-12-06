@@ -2,7 +2,9 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { connectDatabase } from "./config/database.js";
+import { validateJwtSecrets } from "./services/auth/tokens.js";
 
+validateJwtSecrets();
 const app = createApp();
 const port = Number(process.env.PORT || 5001);
 
