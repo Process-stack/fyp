@@ -80,7 +80,8 @@ export async function registerUser(req, res, next) {
         address: user.address,
         email: user.email,
         role: user.role
-      }
+      },
+      accessToken: tokens.accessToken
     });
   } catch (error) {
     if (error.code === 11000) {

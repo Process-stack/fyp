@@ -1,7 +1,13 @@
 import { verifyAuthToken } from "../services/auth/tokens.js";
 
 export function authenticate(req, res, next) {
-  const token = req.cookies?.accessToken;
+  const authorization = req.get("authorization");
+  let token = req.cookies?.accessToken;
+  if (authorization !== undefined) {
+    const bearerToken = /^Bearer\s+(\S+)$/i.exec(authorization)?.[1];
+    if (!bearerToken) return res.status(401).json({ error: "Authentication is required." });
+    token = bearerToken;
+  }
   if (!token) return res.status(401).json({ error: "Authentication is required." });
 
   try {
