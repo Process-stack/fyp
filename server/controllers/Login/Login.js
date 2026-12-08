@@ -41,7 +41,7 @@ export async function loginUser(req, res, next) {
     user.refreshTokenHash = hashRefreshToken(tokens.refreshToken);
     await user.save();
     setAuthCookies(res, tokens);
-    res.json({ user: publicUser(user) });
+    res.json({ user: publicUser(user), accessToken: tokens.accessToken });
   } catch (error) {
     next(error);
   }
@@ -73,7 +73,7 @@ export async function refreshAccessToken(req, res, next) {
     user.refreshTokenHash = hashRefreshToken(tokens.refreshToken);
     await user.save();
     setAuthCookies(res, tokens);
-    res.json({ user: publicUser(user) });
+    res.json({ user: publicUser(user), accessToken: tokens.accessToken });
   } catch (error) {
     next(error);
   }

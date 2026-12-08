@@ -29,7 +29,7 @@ The fairness tool performs a *within-resume name-masking sensitivity check*. It 
 - `POST /api/auth/logout` — revokes the current refresh token and clears auth cookies.
 - `GET /api/auth/me` — returns the signed-in user's profile.
 
-The access JWT expires after one day; the refresh JWT expires after seven days and is rotated on refresh. Both JWTs include the user's ID, email, and role and are stored in HttpOnly cookies, so frontend JavaScript cannot read them directly. The API returns profile details from registration/login and `/me`; clients making cross-origin requests must send credentials. Cookies use `Secure` in production and `SameSite=Lax`.
+The access JWT expires after one day; the refresh JWT expires after seven days and is rotated on refresh. Both JWTs include the user's ID, email, and role and are stored in HttpOnly cookies. Registration, login, and refresh responses also include the access token in the JSON body for clients that use Bearer authentication. Send it as `Authorization: Bearer <accessToken>` on protected requests. The refresh token remains in its HttpOnly cookie. Clients making cross-origin cookie requests must send credentials. Cookies use `Secure` in production and `SameSite=Lax`.
 
 Passwords are bcrypt-hashed before storage; password hashes and refresh-token hashes are excluded from normal user queries. Registration always assigns the `user` role. Set independent, random `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values before using authentication.
 
