@@ -16,7 +16,8 @@ function publicUser(user) {
     dob: user.dob,
     address: user.address,
     email: user.email,
-    role: user.role
+    role: user.role,
+    staffProfile: user.staffProfile
   };
 }
 
