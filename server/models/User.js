@@ -13,7 +13,34 @@ const staffProfileSchema = new mongoose.Schema(
     employeeId: { type: String, trim: true, maxlength: 30 },
     department: { type: String, trim: true, maxlength: 80 },
     jobTitle: { type: String, trim: true, maxlength: 80 },
-    phone: { type: String, trim: true, maxlength: 20 }
+    phone: { type: String, trim: true, maxlength: 20 },
+    workEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 254,
+      match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    }
+  },
+  { _id: false }
+);
+
+export const EXPERIENCE_LEVELS = ["student", "entry", "mid", "senior"];
+
+// Extra details a job seeker (role "user") can add to their own profile.
+const profileSchema = new mongoose.Schema(
+  {
+    phone: { type: String, trim: true, maxlength: 20 },
+    currentJobTitle: { type: String, trim: true, maxlength: 80 },
+    experienceLevel: { type: String, enum: EXPERIENCE_LEVELS },
+    targetJobTitle: { type: String, trim: true, maxlength: 80 },
+    skills: {
+      type: [{ type: String, trim: true, maxlength: 40 }],
+      validate: {
+        validator: (value) => value.length <= 30,
+        message: "You can list at most 30 skills."
+      }
+    }
   },
   { _id: false }
 );
@@ -42,6 +69,7 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ROLES, default: "user", required: true },
+    profile: { type: profileSchema, default: undefined },
     staffProfile: { type: staffProfileSchema, default: undefined },
     refreshTokenHash: { type: String, select: false, default: null }
   },
