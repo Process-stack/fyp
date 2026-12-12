@@ -12,6 +12,14 @@ const MANAGEABLE = {
   super_admin: ["user", "employee", "admin"]
 };
 
+// The details each role may edit on their own profile.
+const SELF_EDITABLE = {
+  user: ["phone", "currentJobTitle", "experienceLevel", "targetJobTitle", "skills"],
+  employee: ["workEmail", "phone"],
+  admin: ["workEmail", "phone"],
+  super_admin: ["workEmail", "phone"]
+};
+
 export async function listUsers(req, res, next) {
   try {
     const fields = req.user.role === "employee"
@@ -55,6 +63,28 @@ export async function updateUserRole(req, res, next) {
     if (error.code === 11000) {
       return res.status(409).json({ error: "This employee ID is already in use." });
     }
+    next(error);
+  }
+}
+
+export async function updateMyProfile(req, res, next) {
+  try {
+    const user = await User.findById(req.auth.sub);
+    if (!user) return res.status(401).json({ error: "User account is no longer available." });
+
+    const body = req.body ?? {};
+    const section = user.role === "user" ? "profile" : "staffProfile";
+    const updates = {};
+    for (const field of SELF_EDITABLE[user.role]) {
+      if (field in body) updates[field] = body[field];
+    }
+
+    user[section] = { ...user[section]?.toObject(), ...updates };
+    await user.save();
+
+    res.json({ user: { id: user.id, email: user.email, role: user.role, [section]: user[section] } });
+  } catch (error) {
+    if (error.name === "ValidationError") return res.status(400).json({ error: error.message });
     next(error);
   }
 }
