@@ -5,7 +5,7 @@ import {
   CircleHelp,
   FileCheck2,
   Layers3,
-  ShieldCheck
+  ShieldCheck,
 } from "lucide-react";
 import AnalysisResults from "../components/AnalysisResults";
 import ComparePanel from "../components/ComparePanel";
@@ -19,10 +19,10 @@ import {
   fetchAnalysis,
   requestAdvisory,
   runFairness,
-  submitAnalysis
+  submitAnalysis,
 } from "../services/api";
 
-function App() {
+function App({ onLogout }: { onLogout: () => void }) {
   const [history, setHistory] = useState([]);
   const [analysis, setAnalysis] = useState(null);
   const [compareIds, setCompareIds] = useState([]);
@@ -47,7 +47,9 @@ function App() {
       setAnalysis(result);
       setComparison(null);
       await refreshHistory();
-      document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -60,7 +62,9 @@ function App() {
     try {
       setAnalysis(await fetchAnalysis(id));
       setComparison(null);
-      document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document
+        .getElementById("results")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (requestError) {
       setError(requestError.message);
     }
@@ -86,7 +90,12 @@ function App() {
   }
 
   async function handleDelete(id) {
-    if (!window.confirm("Delete this saved analysis and its extracted resume text? This cannot be undone.")) return;
+    if (
+      !window.confirm(
+        "Delete this saved analysis and its extracted resume text? This cannot be undone.",
+      )
+    )
+      return;
     setError("");
     try {
       await deleteAnalysis(id);
@@ -117,44 +126,80 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="#top" aria-label="Resume Lens home">
-          <span className="brand-mark"><Layers3 size={20} /></span>
-          <span>resume<span className="brand-light">lens</span><small>ANALYSIS STUDIO</small></span>
+          <span className="brand-mark">
+            <Layers3 size={20} />
+          </span>
+          <span>
+            resume<span className="brand-light">lens</span>
+            <small>ANALYSIS STUDIO</small>
+          </span>
         </a>
         <nav className="side-nav" aria-label="Main navigation">
-          <a className="nav-item nav-item-active" href="#workspace"><Activity size={17} /> Workspace</a>
-          <a className="nav-item" href="#history"><FileCheck2 size={17} /> Analysis history</a>
-          <a className="nav-item" href="#fairness-info"><ShieldCheck size={17} /> Fairness & trust</a>
+          <a className="nav-item nav-item-active" href="#workspace">
+            <Activity size={17} /> Workspace
+          </a>
+          <a className="nav-item" href="#history">
+            <FileCheck2 size={17} /> Analysis history
+          </a>
+          <a className="nav-item" href="#fairness-info">
+            <ShieldCheck size={17} /> Fairness & trust
+          </a>
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-project">
-          <span className="project-icon"><BriefcaseBusiness size={17} /></span>
-          <div><strong>FYP project</strong><span>Deterministic · Explainable</span></div>
+          <span className="project-icon">
+            <BriefcaseBusiness size={17} />
+          </span>
+          <div>
+            <strong>FYP project</strong>
+            <span>Deterministic · Explainable</span>
+          </div>
         </div>
-        <a className="nav-item help-link" href="#fairness-info"><CircleHelp size={17} /> About this tool</a>
+        <a className="nav-item help-link" href="#fairness-info">
+          <CircleHelp size={17} /> About this tool
+        </a>
         <div className="sidebar-version">Prototype · v1.0</div>
       </aside>
 
       <main className="main-content" id="top">
         <header className="topbar">
-          <div className="breadcrumbs"><span>Workspace</span><span>/</span><strong>Resume analysis</strong></div>
-          <div className="topbar-right"><span className="status-indicator" /> Local-only workspace</div>
+          <div className="topbar-right">
+            <span className="status-indicator" /> Local-only workspace
+            <button onClick={onLogout}>Log out</button>
+          </div>
         </header>
 
         <div className="page-wrap" id="workspace">
           <section className="page-heading">
             <div>
               <span className="eyebrow">RESUME INTELLIGENCE WORKSPACE</span>
-              <h1>Make every match <span>make sense.</span></h1>
-              <p>Understand how a resume aligns with a role—with clear signals, evidence, and control.</p>
+              <h1>
+                Make every match <span>make sense.</span>
+              </h1>
+              <p>
+                Understand how a resume aligns with a role—with clear signals,
+                evidence, and control.
+              </p>
             </div>
-            <div className="heading-badge"><ShieldCheck size={18} /><span>Explainable by design</span></div>
+            <div className="heading-badge">
+              <ShieldCheck size={18} />
+              <span>Explainable by design</span>
+            </div>
           </section>
 
-          {error && <div className="global-error" role="alert"><span>{error}</span><button onClick={() => setError("")}>Dismiss</button></div>}
+          {error && (
+            <div className="global-error" role="alert">
+              <span>{error}</span>
+              <button onClick={() => setError("")}>Dismiss</button>
+            </div>
+          )}
 
           <div className="workspace-grid">
             <div className="left-column">
-              <UploadForm onAnalyze={handleAnalyze} submitting={busy === "analysis"} />
+              <UploadForm
+                onAnalyze={handleAnalyze}
+                submitting={busy === "analysis"}
+              />
               <HistoryPanel
                 items={history}
                 selectedId={analysis?._id}
@@ -165,7 +210,10 @@ function App() {
                 onDelete={handleDelete}
                 onCompare={handleCompare}
               />
-              <ComparePanel analyses={comparison} onClose={() => setComparison(null)} />
+              <ComparePanel
+                analyses={comparison}
+                onClose={() => setComparison(null)}
+              />
             </div>
             <div className="right-column" id="results">
               <AnalysisResults
@@ -173,21 +221,35 @@ function App() {
                 busyAction={busyAction}
                 onFairness={() => handleAction("fairness", runFairness)}
                 onAdvisory={() => {
-                  if (window.confirm("This sends the saved resume text and job description to the configured OpenAI API. Continue?")) {
+                  if (
+                    window.confirm(
+                      "This sends the saved resume text and job description to the configured OpenAI API. Continue?",
+                    )
+                  ) {
                     handleAction("advisory", requestAdvisory);
                   }
                 }}
                 onReport={() => {
                   setError("");
-                  downloadReport(analysis._id, analysis.filename).catch((requestError) => setError(requestError.message));
+                  downloadReport(analysis._id, analysis.filename).catch(
+                    (requestError) => setError(requestError.message),
+                  );
                 }}
               />
             </div>
           </div>
 
           <footer className="page-footer" id="fairness-info">
-            <div><ShieldCheck size={17} /><strong>Fairness note</strong></div>
-            <p>The audit checks score sensitivity to masking a likely name line in the same resume. It does not measure demographic parity, detect protected traits, or prove fairness. This educational prototype is not a hiring decision system.</p>
+            <div>
+              <ShieldCheck size={17} />
+              <strong>Fairness note</strong>
+            </div>
+            <p>
+              The audit checks score sensitivity to masking a likely name line
+              in the same resume. It does not measure demographic parity, detect
+              protected traits, or prove fairness. This educational prototype is
+              not a hiring decision system.
+            </p>
             <span>Resume Lens · Explainable and Fair Resume Analysis</span>
           </footer>
         </div>
