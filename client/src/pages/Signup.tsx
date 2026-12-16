@@ -1,0 +1,125 @@
+import { useState, type FormEvent, type InputHTMLAttributes } from "react";
+import AuthLayout from "./AuthLayout";
+
+export type SignupValues = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  dob: string;
+  address: string;
+  password: string;
+  confirmPassword: string;
+};
+
+type Props = {
+  onSubmit: (values: SignupValues) => Promise<void>;
+  onSwitchToLogin: () => void;
+};
+
+function Field({
+  label,
+  ...props
+}: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className="field">
+      {label}
+      <input required {...props} />
+    </label>
+  );
+}
+
+export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = Object.fromEntries(
+      new FormData(e.currentTarget),
+    ) as Record<string, string>;
+    const values = data as unknown as SignupValues;
+
+    if (values.password !== values.confirmPassword) {
+      setError("Passwords don’t match.");
+      return;
+    }
+
+    setError("");
+    setBusy(true);
+    try {
+      await onSubmit(values);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Couldn’t create your account. Try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AuthLayout>
+      <h1>Create your account</h1>
+      <p className="sub">Check your resume against a job description.</p>
+      <form onSubmit={handleSubmit}>
+        <div className="row">
+          <Field label="First name" name="firstName" autoComplete="given-name" maxLength={80} />
+          <Field label="Last name" name="lastName" autoComplete="family-name" maxLength={80} />
+        </div>
+        <Field label="Email" name="email" type="email" autoComplete="email" />
+        <div className="row">
+          <Field
+            label="Date of birth"
+            name="dob"
+            type="date"
+            autoComplete="bday"
+            max={new Date().toISOString().slice(0, 10)}
+          />
+          <Field
+            label="Address"
+            name="address"
+            autoComplete="street-address"
+            maxLength={500}
+          />
+        </div>
+        <div className="row">
+          <Field
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+          />
+          <Field
+            label="Confirm password"
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+          />
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="submit" disabled={busy}>
+          {busy ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+      <p className="foot">
+        Already registered?{" "}
+        <button
+          type="button"
+          className="switch"
+          onClick={onSwitchToLogin}
+        >
+          Log in
+        </button>
+      </p>
+    </AuthLayout>
+  );
+}
+
