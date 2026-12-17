@@ -15,8 +15,17 @@ export async function login(email: string, password: string): Promise<User> {
   return (await send("login", { email, password })).user;
 }
 
-export async function register(details: Record<string, string>): Promise<User> {
-  return (await send("register", details)).user;
+export type RegistrationResult = { email: string; message: string };
+
+export async function register(details: Record<string, string>): Promise<RegistrationResult> {
+  return send("register", details);
+}
+
+export async function verifyOtp(
+  email: string,
+  otp: string,
+): Promise<{ verified: boolean; email: string }> {
+  return send("verify-otp", { email, otp });
 }
 
 // The access cookie lasts a day, so fall back to the 7-day refresh cookie.
