@@ -84,6 +84,15 @@ export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
             maxLength={500}
           />
         </div>
+        <div className="role-group">
+          <div className="role-display">
+            <span className="role-label">Account role</span>
+            <span className="role-value">Job seeker (user)</span>
+          </div>
+          <p className="role-hint">
+            Admin access is granted by invitation from a super admin. Employees are promoted by an admin.
+          </p>
+        </div>
         <div className="row">
           <Field
             label="Password"
