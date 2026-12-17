@@ -7,6 +7,7 @@ import {
   refreshAccessToken
 } from "../controllers/Login/Login.js";
 import { registerUser } from "../controllers/Registration/Registeration.js";
+import { verifyRegistrationOtp } from "../controllers/Registration/VerifyOtp.js";
 import { authenticate } from "../middleware/authenticate.js";
 
 const router = Router();
@@ -19,6 +20,7 @@ const loginLimiter = rateLimit({
 });
 
 router.post("/register", loginLimiter, registerUser);
+router.post("/verify-otp", loginLimiter, verifyRegistrationOtp);
 router.post("/login", loginLimiter, loginUser);
 router.post("/refresh", refreshAccessToken);
 router.post("/logout", logoutUser);

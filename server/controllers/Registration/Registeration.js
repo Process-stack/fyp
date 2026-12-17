@@ -1,7 +1,6 @@
 import bcrypt from "bcryptjs";
 import { User } from "../../models/User.js";
-import { setAuthCookies } from "../../services/auth/cookies.js";
-import { createAuthTokens, hashRefreshToken } from "../../services/auth/tokens.js";
+import { generateOtp, hashOtp, otpExpiry, sendOtpEmail } from "../../services/auth/otp.js";
 
 function invalidRegistration(message) {
   return Object.assign(new Error(message), { status: 400 });
@@ -56,6 +55,17 @@ export async function registerUser(req, res, next) {
       return res.status(409).json({ error: "An account with this email already exists." });
     }
 
+    const otp = generateOtp();
+    try {
+      await sendOtpEmail(registration.email, otp);
+    } catch (error) {
+      if (error.status === 503) throw error;
+      throw Object.assign(
+        new Error("Could not send the verification email. Try again."),
+        { status: 502 }
+      );
+    }
+
     const passwordHash = await bcrypt.hash(registration.password, 12);
     const user = new User({
       firstName: registration.firstName,
@@ -64,24 +74,16 @@ export async function registerUser(req, res, next) {
       address: registration.address,
       email: registration.email,
       passwordHash,
-      role: "user"
+      role: "user",
+      isVerified: false,
+      otpHash: hashOtp(otp),
+      otpExpiresAt: otpExpiry()
     });
-    const tokens = createAuthTokens(user);
-    user.refreshTokenHash = hashRefreshToken(tokens.refreshToken);
     await user.save();
 
-    setAuthCookies(res, tokens);
     res.status(201).json({
-      user: {
-        id: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        dob: user.dob,
-        address: user.address,
-        email: user.email,
-        role: user.role
-      },
-      accessToken: tokens.accessToken
+      email: user.email,
+      message: "A verification code was sent to your email."
     });
   } catch (error) {
     if (error.code === 11000) {

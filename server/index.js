@@ -9,6 +9,7 @@ const app = createApp();
 const port = Number(process.env.PORT || 5001);
 
 const server = app.listen(port, "127.0.0.1", async () => {
+  
   console.log(`Resume analysis API listening on http://127.0.0.1:${port}`);
   console.log(`Health check: http://127.0.0.1:${port}/api/health`);
 
