@@ -117,6 +117,22 @@
   color: #a4262c;
   font-size: 13px;
 }
+.otp-email {
+  color: #1d4ed8;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.auth-box .otp-code {
+  height: 56px;
+  text-align: center;
+  font: 800 24px Manrope, sans-serif;
+  letter-spacing: 10px;
+}
+.otp-hint {
+  margin: -6px 0 0;
+  color: #718095;
+  font-size: 11px;
+}
 .auth-box .foot {
   margin: 20px 0 0;
   color: #718095;
