@@ -69,6 +69,10 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ROLES, default: "user", required: true },
+    // Existing accounts stay verified; new registrations are set to false explicitly.
+    isVerified: { type: Boolean, default: true },
+    otpHash: { type: String, select: false, default: null },
+    otpExpiresAt: { type: Date, select: false, default: null },
     profile: { type: profileSchema, default: undefined },
     staffProfile: { type: staffProfileSchema, default: undefined },
     refreshTokenHash: { type: String, select: false, default: null }

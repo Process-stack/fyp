@@ -38,6 +38,9 @@ export async function loginUser(req, res, next) {
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       return res.status(401).json({ error: "Email or password is incorrect." });
     }
+    if (!user.isVerified) {
+      return res.status(403).json({ error: "Verify your email before logging in." });
+    }
 
     const tokens = createAuthTokens(user);
     user.refreshTokenHash = hashRefreshToken(tokens.refreshToken);
