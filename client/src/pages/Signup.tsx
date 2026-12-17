@@ -1,6 +1,60 @@
 import { useState, type FormEvent, type InputHTMLAttributes } from "react";
 import AuthLayout from "./AuthLayout";
 
+const PLACEHOLDER_EMAIL_LOCALS = new Set([
+  "test",
+  "testuser",
+  "testing",
+  "demo",
+  "example",
+  "sample",
+  "dummy",
+  "fake",
+  "placeholder",
+  "pro",
+  "yourname",
+  "youremail",
+  "firstname.lastname",
+  "john.doe",
+  "jane.doe",
+  "user",
+  "username",
+  "abc",
+  "xyz",
+  "asdf",
+  "qwerty",
+  "no-reply",
+  "noreply",
+]);
+
+const PLACEHOLDER_EMAIL_DOMAINS = new Set([
+  "example.com",
+  "example.net",
+  "example.org",
+  "test.com",
+  "demo.com",
+  "sample.com",
+  "dummy.com",
+  "placeholder.com",
+  "domain.com",
+  "yourdomain.com",
+]);
+
+function isPlaceholderEmail(email: string) {
+  const normalized = email.trim().toLowerCase();
+  const separator = normalized.lastIndexOf("@");
+  if (separator <= 0) return false;
+
+  const local = normalized.slice(0, separator).split("+")[0];
+  const domain = normalized.slice(separator + 1);
+
+  return (
+    PLACEHOLDER_EMAIL_LOCALS.has(local) ||
+    PLACEHOLDER_EMAIL_DOMAINS.has(domain) ||
+    /\.(test|invalid|example|localhost)$/.test(domain)
+  );
+}
+
 export type SignupValues = {
   firstName: string;
   lastName: string;
@@ -38,6 +92,11 @@ export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
       new FormData(e.currentTarget),
     ) as Record<string, string>;
     const values = data as unknown as SignupValues;
+
+    if (isPlaceholderEmail(values.email)) {
+      setError("Please enter a real email address, not a placeholder or test email.");
+      return;
+    }
 
     if (values.password !== values.confirmPassword) {
       setError("Passwords don’t match.");
