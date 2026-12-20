@@ -19,6 +19,8 @@ To production-build the frontend, run `npm run build`; start the API with `npm s
 
 The overall score is the weighted mean of three deterministic 0–100 pillars: job-description relevance (TF-IDF-style term importance, BM25-style frequency saturation, and coverage), ATS/template signals, and document readability/formatting signals. Weights can be adjusted and are normalized to 100%. The result is a decision-support signal, not a hiring recommendation. Sentence evidence is derived from the uploaded text and matched job-description terms.
 
+For IT roles, a curated IT skill vocabulary (`server/services/scoring/itKeywords.js`) detects technologies in the job description — languages, frameworks, databases, cloud/DevOps, data/AI, and engineering practices. Aliases such as `js`, `nodejs`, `k8s`, or `postgres` map to a canonical skill name and are matched with word boundaries to avoid false positives (for example, `js` does not match `json`). The analysis response includes `keywords.it` with `jobKeywords`, `matched`, `missing`, and a `coverage` percentage, and these skills contribute a small share of the relevance pillar when IT terms are present. Non-IT job descriptions keep the generic relevance score.
+
 The fairness tool performs a *within-resume name-masking sensitivity check*. It reports score invariance; it is not demographic parity, a causal fairness guarantee, or evidence that the system is fair across applicants. Names are masked heuristically, and no demographic attributes are inferred.
 
 ## Authentication

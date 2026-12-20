@@ -33,7 +33,19 @@ export function createPdfReport(analysis) {
     document.moveDown(0.5).fontSize(11).text("Potentially relevant terms not found");
     addList(document, analysis.keywords.missing.slice(0, 20), "No missing terms were identified.");
 
-    document.moveDown(0.8).fontSize(14).text("ATS and formatting signals");
+    const it = analysis.keywords?.it;
+    if (it?.jobKeywords?.length) {
+      document.moveDown(0.8).fontSize(14).fillColor("#182536").text("IT skill keywords");
+      document.moveDown(0.3).fontSize(10).fillColor("#64748b").text(
+        `Coverage: ${it.coverage}% of ${it.jobKeywords.length} keywords detected in the job description.`
+      );
+      document.moveDown(0.3).fontSize(10).text("Found in the CV");
+      addList(document, it.matched, "No IT keywords from the job description were found in the CV.");
+      document.moveDown(0.3).fontSize(10).fillColor("#64748b").text("Not found in the CV");
+      addList(document, it.missing, "All detected IT keywords were found in the CV.");
+    }
+
+    document.moveDown(0.8).fontSize(14).fillColor("#182536").text("ATS and formatting signals");
     document.moveDown(0.3).fontSize(10).text(
       `Detected sections: ${analysis.metrics.ats.detectedSections.join(", ") || "none"}`
     );

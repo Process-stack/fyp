@@ -86,6 +86,32 @@ export default function AnalysisResults({
         </div>
       </div>
 
+      {analysis.keywords.it?.jobKeywords?.length > 0 && (
+        <div className="result-card">
+          <div className="section-title">
+            <div><span className="eyebrow">IT SKILL MATCH</span><h2>Technical keywords for this job</h2></div>
+            <span className="step-pill">{analysis.keywords.it.coverage}% covered</span>
+          </div>
+          <p className="muted-copy">Skills below are detected from the job description using an IT vocabulary. “In the CV” means the uploaded resume mentions that skill.</p>
+          <div className="keyword-group">
+            <h3><span className="status-dot good" />In the CV <small>{analysis.keywords.it.matchedCount}</small></h3>
+            <div className="chips">
+              {analysis.keywords.it.matched.length ? analysis.keywords.it.matched.map((term) => (
+                <span className="chip chip-good" key={term}>{term}</span>
+              )) : <span className="subtle">None of the IT keywords were found in the CV.</span>}
+            </div>
+          </div>
+          <div className="keyword-group">
+            <h3><span className="status-dot warn" />Missing from CV <small>{analysis.keywords.it.missingCount}</small></h3>
+            <div className="chips">
+              {analysis.keywords.it.missing.length ? analysis.keywords.it.missing.map((term) => (
+                <span className="chip chip-missing" key={term}>{term}</span>
+              )) : <span className="subtle">Every detected IT keyword was found in the CV.</span>}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="result-card">
         <div className="section-title">
           <div><span className="eyebrow">EVIDENCE</span><h2>Relevant resume sentences</h2></div>

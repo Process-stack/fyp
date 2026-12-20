@@ -1,4 +1,5 @@
 import { buildSentenceExplanations } from "../explainability/buildSentenceExplanations.js";
+import { itKeywordMatch } from "./itKeywords.js";
 import { contentTerms } from "./terms.js";
 
 const SECTION_PATTERNS = {
@@ -186,8 +187,16 @@ export function scoreResume(resumeText, jobDescription, inputWeights) {
   const relevance = keywordAnalysis(resumeText, jobDescription);
   const ats = scoreAts(resumeText);
   const formatting = scoreFormatting(resumeText, 1);
+  const it = itKeywordMatch(resumeText, jobDescription);
+
+  // For IT job descriptions, recognized technical skills contribute a modest,
+  // bounded share of relevance. Non-IT descriptions keep the generic score.
+  const relevanceScore =
+    it.coverage === null
+      ? relevance.score
+      : Math.round(clamp(relevance.score * 0.85 + it.coverage * 0.15));
   const pillars = {
-    relevance: relevance.score,
+    relevance: relevanceScore,
     ats: ats.score,
     formatting: formatting.score
   };
@@ -199,7 +208,18 @@ export function scoreResume(resumeText, jobDescription, inputWeights) {
     score,
     weights,
     pillars,
-    keywords: { matched: relevance.matched, missing: relevance.missing },
+    keywords: {
+      matched: relevance.matched,
+      missing: relevance.missing,
+      it: {
+        jobKeywords: it.jobKeywords,
+        matched: it.matched,
+        missing: it.missing,
+        matchedCount: it.matchedCount,
+        missingCount: it.missingCount,
+        coverage: it.coverage
+      }
+    },
     explanations: relevance.explanations,
     metrics: { ats: ats.metrics, formatting: formatting.metrics }
   };

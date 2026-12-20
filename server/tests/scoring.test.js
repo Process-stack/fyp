@@ -6,6 +6,7 @@ import {
   scoreResumeWithPages
 } from "../services/scoring/scoreResume.js";
 import { createNameMaskAudit } from "../services/fairness/nameMaskAudit.js";
+import { findItKeywords, itKeywordMatch } from "../services/scoring/itKeywords.js";
 
 const resumeText = `Alex Morgan
 alex.morgan@example.com | +1 555 123 4567 | linkedin.com/in/alexmorgan
@@ -49,6 +50,35 @@ test("returns bounded weighted pillar scores and sentence-level term evidence", 
   assert.ok(result.keywords.matched.includes("python"));
   assert.ok(result.explanations.some((item) => item.matchedTerms.includes("python")));
   assert.equal(result.metrics.formatting.pageCount, 2);
+});
+
+test("detects IT skills from aliases without matching inside longer words", () => {
+  const found = findItKeywords(
+    "We use JavaScript, React, Node.js, PostgreSQL and Docker. JSON and Google are unrelated."
+  );
+  assert.ok(found.includes("JavaScript"));
+  assert.ok(found.includes("React"));
+  assert.ok(found.includes("Node.js"));
+  assert.ok(found.includes("PostgreSQL"));
+  assert.ok(found.includes("Docker"));
+  assert.ok(!found.includes("Java"));
+  assert.ok(!found.includes("Go"));
+  assert.ok(!found.includes("SQL"));
+});
+
+test("reports IT keywords found and missing against the job description", () => {
+  const cv = "Built REST API services with Python, Django and PostgreSQL. Used Docker.";
+  const job = "Need Python, Django, PostgreSQL, Kubernetes and GraphQL experience.";
+  const match = itKeywordMatch(cv, job);
+  assert.deepEqual(match.jobKeywords, ["Python", "Django", "PostgreSQL", "Kubernetes", "GraphQL"]);
+  assert.deepEqual(match.matched, ["Python", "Django", "PostgreSQL"]);
+  assert.deepEqual(match.missing, ["Kubernetes", "GraphQL"]);
+  assert.equal(match.coverage, 60);
+
+  const result = scoreResumeWithPages(cv, job, undefined, 1);
+  assert.ok(result.keywords.it);
+  assert.equal(result.keywords.it.coverage, 60);
+  assert.ok(result.pillars.relevance >= 0 && result.pillars.relevance <= 100);
 });
 
 test("masks a likely name line but leaves section headings intact", () => {

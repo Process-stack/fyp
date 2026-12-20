@@ -19,7 +19,15 @@ const analysisSchema = new mongoose.Schema(
     },
     keywords: {
       matched: [{ type: String }],
-      missing: [{ type: String }]
+      missing: [{ type: String }],
+      it: {
+        jobKeywords: [{ type: String }],
+        matched: [{ type: String }],
+        missing: [{ type: String }],
+        matchedCount: { type: Number, default: 0 },
+        missingCount: { type: Number, default: 0 },
+        coverage: { type: Number, min: 0, max: 100, default: null }
+      }
     },
     explanations: [
       {
