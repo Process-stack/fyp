@@ -17,6 +17,7 @@ function publicUser(user) {
     address: user.address,
     email: user.email,
     role: user.role,
+    isVerified: user.isVerified,
     profile: user.profile,
     staffProfile: user.staffProfile
   };

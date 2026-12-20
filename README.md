@@ -23,7 +23,8 @@ The fairness tool performs a *within-resume name-masking sensitivity check*. It 
 
 ## Authentication
 
-- `POST /api/auth/register` — JSON fields `firstName`, `lastName`, `dob`, `address`, `email`, `password`, and `confirmPassword`; creates a `user` account and signs it in.
+- `POST /api/auth/register` — JSON fields `firstName`, `lastName`, `dob`, `address`, `email`, `password`, and `confirmPassword`; creates an unverified `user` account and emails a 6-digit OTP. The 201 response includes `isVerified: false`, for example `{ "email": "avery@example.com", "isVerified": false, "message": "..." }`. Login is blocked until the OTP is confirmed.
+- `POST /api/auth/verify-otp` — JSON `{ "email": "...", "otp": "123456" }`; marks the account verified and returns `{ "verified": true, "isVerified": true, "email": "..." }`.
 - `POST /api/auth/login` — JSON `{ "email": "...", "password": "..." }`.
 - `POST /api/auth/refresh` — rotates the refresh token and issues a new access token.
 - `POST /api/auth/logout` — revokes the current refresh token and clears auth cookies.
@@ -32,6 +33,8 @@ The fairness tool performs a *within-resume name-masking sensitivity check*. It 
 The access JWT expires after one day; the refresh JWT expires after seven days and is rotated on refresh. Both JWTs include the user's ID, email, and role and are stored in HttpOnly cookies. Registration, login, and refresh responses also include the access token in the JSON body for clients that use Bearer authentication. Send it as `Authorization: Bearer <accessToken>` on protected requests. The refresh token remains in its HttpOnly cookie. Clients making cross-origin cookie requests must send credentials. Cookies use `Secure` in production and `SameSite=Lax`.
 
 Passwords are bcrypt-hashed before storage; password hashes and refresh-token hashes are excluded from normal user queries. Registration always assigns the `user` role. Set independent, random `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values before using authentication.
+
+Registration OTPs expire after 30 seconds by default and are stored only as a hash. Set `OTP_TTL_SECONDS` in `server/.env` to change the lifetime; expired codes are rejected and require registering again.
 
 ## Privacy and safety
 
@@ -50,5 +53,9 @@ The advisory is disabled unless `OPENAI_API_KEY` is configured and the user expl
 - `POST /api/analyses/:id/advisory` — request optional advisory
 - `GET /api/analyses/:id/report` — download a PDF report
 - `POST /api/analyses/compare` — JSON `{ "ids": ["...", "..."] }`, with two analysis IDs
+
+## Postman
+
+Import `postman/ResumeLens.postman_collection.json` into Postman. Set the `baseUrl` collection variable to the API address (`http://localhost:5001` locally). The **Register** request shows `isVerified: false` in its 201 example response; after running **Verify OTP** with the emailed code, the account is verified and **Login** succeeds. Successful login/refresh responses expose an `accessToken` that the other requests send automatically via the `accessToken` collection variable.
 
 `npm test` runs server tests; `npm run build` validates the frontend.

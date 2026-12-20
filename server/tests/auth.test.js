@@ -28,6 +28,24 @@ test("auth JWTs carry user details and the access token expires after one day", 
   }
 });
 
+test("registration OTP is short-lived and verifies against its hash", async () => {
+  const { OTP_TTL_SECONDS, generateOtp, hashOtp, verifyOtp, otpExpiry } =
+    await import("../services/auth/otp.js");
+  const configured = Number(process.env.OTP_TTL_SECONDS);
+  const expected =
+    Number.isInteger(configured) && configured > 0 ? configured : 30;
+
+  assert.equal(OTP_TTL_SECONDS, expected);
+  const before = Date.now();
+  const expiresAt = otpExpiry().getTime();
+  assert.ok(expiresAt - before >= expected * 1000 - 1000);
+  assert.ok(expiresAt - before <= expected * 1000 + 1000);
+
+  const code = generateOtp();
+  assert.match(code, /^\d{6}$/);
+  assert.equal(verifyOtp(code, hashOtp(code)), true);
+});
+
 test("auth middleware accepts Bearer access tokens and access cookies", () => {
   const previousAccessSecret = process.env.JWT_ACCESS_SECRET;
   const previousRefreshSecret = process.env.JWT_REFRESH_SECRET;

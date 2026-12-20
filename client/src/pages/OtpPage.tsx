@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { verifyOtp } from "../services/auth";
 import AuthLayout from "./AuthLayout";
 
@@ -11,9 +11,24 @@ type Props = {
 export default function OtpPage({ email, onVerified, onChangeEmail }: Props) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [remaining, setRemaining] = useState(30);
+
+  // Mirror the server's 30-second OTP lifetime with a visible countdown.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRemaining((value) => (value > 0 ? value - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const expired = remaining === 0;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (expired) {
+      setError("This code has expired. Register again to get a new one.");
+      return;
+    }
     const values = Object.fromEntries(
       new FormData(e.currentTarget),
     ) as Record<string, string>;
@@ -53,14 +68,18 @@ export default function OtpPage({ email, onVerified, onChangeEmail }: Props) {
             required
           />
         </label>
-        <p className="otp-hint">The code expires in 5 minutes.</p>
+        <p className={`otp-hint ${expired ? "otp-expired" : ""}`}>
+          {expired
+            ? "This code has expired. Register again to get a new one."
+            : `Code expires in ${remaining}s.`}
+        </p>
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        <button className="submit" disabled={busy}>
-          {busy ? "Verifying…" : "Verify and continue"}
+        <button className="submit" disabled={busy || expired}>
+          {busy ? "Verifying…" : expired ? "Code expired" : "Verify and continue"}
         </button>
       </form>
       <p className="foot">

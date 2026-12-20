@@ -1,0 +1,361 @@
+{
+  "info": {
+    "_postman_id": "a1f2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+    "name": "ResumeLens - Explainable & Fair Resume Analysis",
+    "description": "API collection for the FYP project. The Register request demonstrates that a new account is created with isVerified: false; after Verify OTP the account is verified and Login succeeds. Set the baseUrl variable to http://localhost:5001 before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5001", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "resumeId", "value": "", "type": "string" },
+    { "key": "email", "value": "avery@example.com", "type": "string" },
+    { "key": "otp", "value": "123456", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        },
+        "description": "Service and MongoDB connection status."
+      },
+      "response": [
+        {
+          "name": "OK",
+          "status": "OK 200",
+          "code": 200,
+          "body": "{\n  \"status\": \"ok\",\n  \"database\": \"connected\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('New account is not verified yet', function () {",
+                  "  pm.expect(pm.response.json().isVerified).to.be.false;",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('email', pm.response.json().email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Avery\",\n  \"lastName\": \"Morgan\",\n  \"dob\": \"1998-05-04\",\n  \"address\": \"12 Main Street\",\n  \"email\": \"avery@example.com\",\n  \"password\": \"a-secure-password\",\n  \"confirmPassword\": \"a-secure-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Creates an unverified user account (role: user) and emails a 6-digit OTP. The 201 response includes isVerified: false. Use a unique email on each run."
+          },
+          "response": [
+            {
+              "name": "Created - unverified account",
+              "status": "Created 201",
+              "code": 201,
+              "body": "{\n  \"email\": \"avery@example.com\",\n  \"isVerified\": false,\n  \"message\": \"A verification code was sent to your email. Verify it before logging in.\"\n}"
+            },
+            {
+              "name": "Email already exists",
+              "status": "Conflict 409",
+              "code": 409,
+              "body": "{\n  \"error\": \"An account with this email already exists.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Account is now verified', function () {",
+                  "  pm.expect(pm.response.json().isVerified).to.be.true;",
+                  "  pm.expect(pm.response.json().verified).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "verify-otp"]
+            },
+            "description": "Confirm the emailed 6-digit code. Sets isVerified to true and clears the OTP. The code expires 30 seconds after registration, so set the otp variable and send quickly."
+          },
+          "response": [
+            {
+              "name": "Verified",
+              "status": "OK 200",
+              "code": 200,
+              "body": "{\n  \"verified\": true,\n  \"isVerified\": true,\n  \"email\": \"avery@example.com\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"a-secure-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Signs in a verified user. Returns an accessToken in the body and auth cookies in the headers. Login is rejected with 403 until OTP verification is complete."
+          },
+          "response": [
+            {
+              "name": "Signed in",
+              "status": "OK 200",
+              "code": 200,
+              "body": "{\n  \"user\": {\n    \"id\": \"507f1f77bcf86cd799439011\",\n    \"firstName\": \"Avery\",\n    \"lastName\": \"Morgan\",\n    \"email\": \"avery@example.com\",\n    \"role\": \"user\"\n  },\n  \"accessToken\": \"<jwt-access-token>\"\n}"
+            },
+            {
+              "name": "Email not verified",
+              "status": "Forbidden 403",
+              "code": 403,
+              "body": "{\n  \"error\": \"Verify your email before logging in.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            },
+            "description": "Rotates the refresh token cookie and issues a new access token."
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Returns the signed-in user's profile. Requires a Bearer access token or the access cookie."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Revokes the refresh token and clears auth cookies. Returns 204 No Content."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analyses",
+      "item": [
+        {
+          "name": "Create Analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('resumeId', pm.response.json().analysis._id || pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "resume", "type": "file", "src": [], "description": "PDF or DOCX resume" },
+                { "key": "jobDescription", "type": "text", "value": "A sufficiently long job description to validate the request." }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses"]
+            },
+            "description": "Uploads a PDF/DOCX resume plus a job description and returns deterministic scores with sentence-level evidence."
+          }
+        },
+        {
+          "name": "List Analyses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses"]
+            },
+            "description": "Lists persisted analysis history."
+          }
+        },
+        {
+          "name": "Get Analysis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{resumeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses", "{{resumeId}}"]
+            },
+            "description": "Returns the details of a single analysis."
+          }
+        },
+        {
+          "name": "Fairness Audit",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{resumeId}}/fairness",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses", "{{resumeId}}", "fairness"]
+            },
+            "description": "Runs the within-resume name-masking sensitivity check and reports score invariance."
+          }
+        },
+        {
+          "name": "Advisory",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{resumeId}}/advisory",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses", "{{resumeId}}", "advisory"]
+            },
+            "description": "Optional AI advisory. Only enabled when OPENAI_API_KEY is configured. Does not change deterministic scores."
+          }
+        },
+        {
+          "name": "Report PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{resumeId}}/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses", "{{resumeId}}", "report"]
+            },
+            "description": "Downloads the analysis as a PDF report."
+          }
+        },
+        {
+          "name": "Compare",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\"{{resumeId}}\", \"{{resumeId}}\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/compare",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses", "compare"]
+            },
+            "description": "Compares exactly two saved analyses."
+          }
+        },
+        {
+          "name": "Delete Analysis",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{resumeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "analyses", "{{resumeId}}"]
+            },
+            "description": "Deletes an analysis from history."
+          }
+        }
+      ]
+    }
+  ]
+}

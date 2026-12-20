@@ -59,9 +59,25 @@
   color: #101c2e;
   outline: none;
 }
+.auth-box input::placeholder {
+  color: #9aa8bb;
+  font-weight: 500;
+}
 .auth-box input:focus {
   border-color: #6b9fe0;
   box-shadow: 0 0 0 3px #eaf2fe;
+}
+/* Bad credentials mark both fields red together so the UI never hints
+   which one was wrong. The red clears as soon as the user edits a field. */
+.auth-box input.input-error,
+.auth-box input[aria-invalid="true"] {
+  border-color: #d13438;
+  background: #fff6f6;
+}
+.auth-box input.input-error:focus,
+.auth-box input[aria-invalid="true"]:focus {
+  border-color: #b3261e;
+  box-shadow: 0 0 0 3px #fde8e8;
 }
 .role-group {
   display: grid;
@@ -132,6 +148,10 @@
   margin: -6px 0 0;
   color: #718095;
   font-size: 11px;
+}
+.otp-hint.otp-expired {
+  color: #a4262c;
+  font-weight: 700;
 }
 .auth-box .foot {
   margin: 20px 0 0;

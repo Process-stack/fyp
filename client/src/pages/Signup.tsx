@@ -76,6 +76,25 @@ export type SignupValues = {
   confirmPassword: string;
 };
 
+type FieldName = keyof SignupValues;
+
+// Map a server-side validation message to the inputs it refers to, so a
+// rejected submission highlights the actual problem area instead of only
+// printing a message.
+function fieldsForServerError(message: string): FieldName[] {
+  if (/email already exists/i.test(message)) return ["email"];
+  if (/valid email/i.test(message)) return ["email"];
+  if (/date of birth/i.test(message)) return ["dob"];
+  if (/name or address exceeds/i.test(message)) {
+    return ["firstName", "lastName", "address"];
+  }
+  if (/confirm password do not match/i.test(message)) {
+    return ["password", "confirmPassword"];
+  }
+  if (/password/i.test(message)) return ["password"];
+  return [];
+}
+
 type Props = {
   onSubmit: (values: SignupValues) => Promise<void>;
   onSwitchToLogin: () => void;
@@ -83,19 +102,39 @@ type Props = {
 
 function Field({
   label,
+  invalid,
+  onCorrect,
+  onChange,
   ...props
-}: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+}: {
+  label: string;
+  invalid?: boolean;
+  onCorrect?: () => void;
+} & InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="field">
       {label}
-      <input required {...props} />
+      <input
+        required
+        {...props}
+        className={invalid ? "input-error" : undefined}
+        aria-invalid={invalid}
+        onChange={(event) => {
+          onChange?.(event);
+          onCorrect?.();
+        }}
+      />
     </label>
   );
 }
 
 export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
   const [error, setError] = useState("");
+  const [invalidFields, setInvalidFields] = useState<FieldName[]>([]);
   const [busy, setBusy] = useState(false);
+
+  const invalid = (name: FieldName) => invalidFields.includes(name);
+  const clearInvalid = () => setInvalidFields([]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -104,19 +143,23 @@ export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
     ) as Record<string, string>;
     const values = data as unknown as SignupValues;
 
+    setInvalidFields([]);
     if (isPlaceholderEmail(values.email)) {
       setError("Please enter a real email address, not a placeholder or test email.");
+      setInvalidFields(["email"]);
       return;
     }
 
     const passwordError = getPasswordError(values.password);
     if (passwordError) {
       setError(passwordError);
+      setInvalidFields(["password"]);
       return;
     }
 
     if (values.password !== values.confirmPassword) {
       setError("Passwords don’t match.");
+      setInvalidFields(["password", "confirmPassword"]);
       return;
     }
 
@@ -125,11 +168,12 @@ export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
     try {
       await onSubmit(values);
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Couldn’t create your account. Try again.",
-      );
+          : "Couldn’t create your account. Try again.";
+      setError(message);
+      setInvalidFields(fieldsForServerError(message));
     } finally {
       setBusy(false);
     }
@@ -141,23 +185,53 @@ export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
       <p className="sub">Check your resume against a job description.</p>
       <form onSubmit={handleSubmit}>
         <div className="row">
-          <Field label="First name" name="firstName" autoComplete="given-name" maxLength={80} />
-          <Field label="Last name" name="lastName" autoComplete="family-name" maxLength={80} />
+          <Field
+            label="First name"
+            name="firstName"
+            autoComplete="given-name"
+            placeholder="Alex"
+            maxLength={80}
+            invalid={invalid("firstName")}
+            onCorrect={clearInvalid}
+          />
+          <Field
+            label="Last name"
+            name="lastName"
+            autoComplete="family-name"
+            placeholder="Morgan"
+            maxLength={80}
+            invalid={invalid("lastName")}
+            onCorrect={clearInvalid}
+          />
         </div>
-        <Field label="Email" name="email" type="email" autoComplete="email" />
+        <Field
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="alex.morgan@gmail.com"
+          invalid={invalid("email")}
+          onCorrect={clearInvalid}
+        />
         <div className="row">
           <Field
             label="Date of birth"
             name="dob"
             type="date"
             autoComplete="bday"
+            placeholder="YYYY-MM-DD"
             max={new Date().toISOString().slice(0, 10)}
+            invalid={invalid("dob")}
+            onCorrect={clearInvalid}
           />
           <Field
             label="Address"
             name="address"
             autoComplete="street-address"
+            placeholder="Kathmandu, Nepal"
             maxLength={500}
+            invalid={invalid("address")}
+            onCorrect={clearInvalid}
           />
         </div>
         <div className="role-group">
@@ -175,14 +249,20 @@ export default function Signup({ onSubmit, onSwitchToLogin }: Props) {
             name="password"
             type="password"
             autoComplete="new-password"
+            placeholder="At least 8 characters"
             minLength={8}
+            invalid={invalid("password")}
+            onCorrect={clearInvalid}
           />
           <Field
             label="Confirm password"
             name="confirmPassword"
             type="password"
             autoComplete="new-password"
+            placeholder="Re-enter your password"
             minLength={8}
+            invalid={invalid("confirmPassword")}
+            onCorrect={clearInvalid}
           />
         </div>
         {error && (

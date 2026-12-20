@@ -16,7 +16,9 @@ export async function verifyRegistrationOtp(req, res, next) {
     const user = await User.findOne({ email: email.trim().toLowerCase() })
       .select("+otpHash +otpExpiresAt");
     if (!user) throw invalid("No pending verification was found for this email.", 404);
-    if (user.isVerified) return res.json({ verified: true, email: user.email });
+    if (user.isVerified) {
+      return res.json({ verified: true, isVerified: true, email: user.email });
+    }
     if (!user.otpHash || !user.otpExpiresAt || user.otpExpiresAt < new Date()) {
       throw invalid("This code has expired. Register again to get a new one.");
     }
@@ -27,7 +29,7 @@ export async function verifyRegistrationOtp(req, res, next) {
     user.otpExpiresAt = null;
     await user.save();
 
-    res.json({ verified: true, email: user.email });
+    res.json({ verified: true, isVerified: true, email: user.email });
   } catch (error) {
     next(error);
   }

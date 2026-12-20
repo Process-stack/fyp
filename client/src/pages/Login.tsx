@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ApiError } from "../services/auth";
 import AuthLayout from "./AuthLayout";
 
 export type LoginValues = { email: string; password: string };
@@ -10,6 +11,7 @@ type Props = {
 
 export default function Login({ onSubmit, onSwitchToSignup }: Props) {
   const [error, setError] = useState("");
+  const [invalidCredentials, setInvalidCredentials] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -19,13 +21,21 @@ export default function Login({ onSubmit, onSwitchToSignup }: Props) {
     ) as LoginValues;
 
     setError("");
+    setInvalidCredentials(false);
     setBusy(true);
     try {
       await onSubmit(values);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Couldn’t log you in. Try again.",
-      );
+      if (err instanceof ApiError && err.status === 401) {
+        // Deliberately generic: both fields are marked so the message never
+        // reveals whether the email or the password was the problem.
+        setError("Email or password is incorrect.");
+        setInvalidCredentials(true);
+      } else {
+        setError(
+          err instanceof Error ? err.message : "Couldn’t log you in. Try again.",
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -38,7 +48,16 @@ export default function Login({ onSubmit, onSwitchToSignup }: Props) {
       <form onSubmit={handleSubmit}>
         <label className="field">
           Email
-          <input name="email" type="email" autoComplete="email" required />
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="alex.morgan@gmail.com"
+            required
+            className={invalidCredentials ? "input-error" : undefined}
+            aria-invalid={invalidCredentials}
+            onChange={() => setInvalidCredentials(false)}
+          />
         </label>
         <label className="field">
           Password
@@ -46,7 +65,11 @@ export default function Login({ onSubmit, onSwitchToSignup }: Props) {
             name="password"
             type="password"
             autoComplete="current-password"
+            placeholder="Enter your password"
             required
+            className={invalidCredentials ? "input-error" : undefined}
+            aria-invalid={invalidCredentials}
+            onChange={() => setInvalidCredentials(false)}
           />
         </label>
         {error && (

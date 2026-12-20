@@ -1,4 +1,23 @@
-export type User = { id: string; firstName: string; lastName: string; email: string; role: string };
+export type User = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  isVerified: boolean;
+};
+
+// Carries the HTTP status so the UI can react to a bad credential attempt
+// without having to guess from the message text.
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
 
 async function send(path: string, body?: object) {
   const response = await fetch(`/api/auth/${path}`, {
@@ -7,7 +26,9 @@ async function send(path: string, body?: object) {
     body: body ? JSON.stringify(body) : undefined
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error ?? `Request failed (${response.status}).`);
+  if (!response.ok) {
+    throw new ApiError(data.error ?? `Request failed (${response.status}).`, response.status);
+  }
   return data;
 }
 
@@ -15,7 +36,7 @@ export async function login(email: string, password: string): Promise<User> {
   return (await send("login", { email, password })).user;
 }
 
-export type RegistrationResult = { email: string; message: string };
+export type RegistrationResult = { email: string; isVerified: boolean; message: string };
 
 export async function register(details: Record<string, string>): Promise<RegistrationResult> {
   return send("register", details);
@@ -24,7 +45,7 @@ export async function register(details: Record<string, string>): Promise<Registr
 export async function verifyOtp(
   email: string,
   otp: string,
-): Promise<{ verified: boolean; email: string }> {
+): Promise<{ verified: boolean; isVerified: boolean; email: string }> {
   return send("verify-otp", { email, otp });
 }
 

@@ -81,9 +81,12 @@ export async function registerUser(req, res, next) {
     });
     await user.save();
 
+    // isVerified is returned so clients (and API demos in Postman) can see that
+    // a newly registered account stays unverified until the OTP is confirmed.
     res.status(201).json({
       email: user.email,
-      message: "A verification code was sent to your email."
+      isVerified: user.isVerified,
+      message: "A verification code was sent to your email. Verify it before logging in."
     });
   } catch (error) {
     if (error.code === 11000) {
