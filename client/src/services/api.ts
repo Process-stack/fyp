@@ -56,6 +56,15 @@ export async function deleteAnalysis(id) {
   await request(`/analyses/${id}`, { method: "DELETE" });
 }
 
+export async function updateMyProfile(updates) {
+  const response = await request("/users/me/profile", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updates)
+  });
+  return (await response.json()).user;
+}
+
 export async function downloadReport(id, filename) {
   const response = await request(`/analyses/${id}/report`);
   const blob = await response.blob();

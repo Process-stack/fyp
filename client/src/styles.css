@@ -185,6 +185,29 @@ textarea:focus { border-color: #6b9fe0; box-shadow: 0 0 0 3px #eaf2fe; }
 .global-error { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding: 11px 14px; color: #884944; background: #fbefed; border: 1px solid #f1d8d5; border-radius: 7px; font-size: 10px; }
 .global-error button { color: #884944; background: transparent; border: 0; font-size: 9px; font-weight: 700; }
 
+/* Profile view */
+.side-nav button.nav-item { width: 100%; border: 0; text-align: left; }
+.profile-layout { display: grid; gap: 18px; max-width: 760px; }
+.profile-summary { display: flex; align-items: center; gap: 16px; }
+.profile-avatar { width: 52px; height: 52px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 13px; color: #1d4ed8; background: #e8f0fe; }
+.profile-summary h2 { margin: 5px 0 3px; color: #182943; font: 700 18px Manrope, sans-serif; }
+.profile-summary p { margin: 0; color: #7a8899; font-size: 11px; }
+.profile-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.badge-good { color: #166534; background: #e7f7ee; }
+.badge-warn { color: #92400e; background: #fef3c7; }
+.profile-grid { display: grid; gap: 2px; }
+.profile-grid .field-label { margin-top: 15px; }
+.profile-form-card input, .profile-form-card select {
+  display: block; width: 100%; height: 40px; padding: 0 12px;
+  color: #2d3d57; background: #fff; border: 1px solid #dfe7f0; border-radius: 8px;
+  outline: none; font-size: 11px; transition: border .16s, box-shadow .16s;
+}
+.profile-form-card input::placeholder { color: #a4afbc; }
+.profile-form-card input:focus, .profile-form-card select:focus { border-color: #6b9fe0; box-shadow: 0 0 0 3px #eaf2fe; }
+.profile-form-card input.input-error, .profile-form-card input[aria-invalid="true"] { border-color: #d13438; background: #fff6f6; }
+.profile-form-card input.input-error:focus { border-color: #b3261e; box-shadow: 0 0 0 3px #fde8e8; }
+.profile-success { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: #166534; font-size: 10px; font-weight: 600; }
+
 @media (min-width: 1500px) {
   .page-wrap { padding-right: 55px; padding-left: 55px; }
 }

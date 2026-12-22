@@ -6,10 +6,12 @@ import {
   FileCheck2,
   Layers3,
   ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import AnalysisResults from "../components/AnalysisResults";
 import ComparePanel from "../components/ComparePanel";
 import HistoryPanel from "../components/HistoryPanel";
+import ProfilePanel from "../components/ProfilePanel";
 import UploadForm from "../components/UploadForm";
 import {
   compareAnalyses,
@@ -22,7 +24,8 @@ import {
   submitAnalysis,
 } from "../services/api";
 
-function App({ onLogout }: { onLogout: () => void }) {
+function App({ onLogout, user, onProfileUpdated }) {
+  const [view, setView] = useState("workspace");
   const [history, setHistory] = useState([]);
   const [analysis, setAnalysis] = useState(null);
   const [compareIds, setCompareIds] = useState([]);
@@ -135,15 +138,26 @@ function App({ onLogout }: { onLogout: () => void }) {
           </span>
         </a>
         <nav className="side-nav" aria-label="Main navigation">
-          <a className="nav-item nav-item-active" href="#workspace">
+          <a
+            className={`nav-item ${view === "workspace" ? "nav-item-active" : ""}`}
+            href="#workspace"
+            onClick={() => setView("workspace")}
+          >
             <Activity size={17} /> Workspace
           </a>
-          <a className="nav-item" href="#history">
+          <a className="nav-item" href="#history" onClick={() => setView("workspace")}>
             <FileCheck2 size={17} /> Analysis history
           </a>
-          <a className="nav-item" href="#fairness-info">
+          <a className="nav-item" href="#fairness-info" onClick={() => setView("workspace")}>
             <ShieldCheck size={17} /> Fairness & trust
           </a>
+          <button
+            type="button"
+            className={`nav-item ${view === "profile" ? "nav-item-active" : ""}`}
+            onClick={() => setView("profile")}
+          >
+            <UserRound size={17} /> My profile
+          </button>
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-project">
@@ -170,6 +184,10 @@ function App({ onLogout }: { onLogout: () => void }) {
         </header>
 
         <div className="page-wrap" id="workspace">
+          {view === "profile" ? (
+            <ProfilePanel user={user} onProfileUpdated={onProfileUpdated} />
+          ) : (
+          <>
           <section className="page-heading">
             <div>
               <span className="eyebrow">RESUME INTELLIGENCE WORKSPACE</span>
@@ -252,6 +270,8 @@ function App({ onLogout }: { onLogout: () => void }) {
             </p>
             <span>Resume Lens · Explainable and Fair Resume Analysis</span>
           </footer>
+          </>
+          )}
         </div>
       </main>
     </div>

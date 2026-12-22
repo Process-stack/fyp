@@ -15,5 +15,11 @@ export default function App() {
 
   if (user === undefined) return <p>Loading…</p>;
   if (!user) return <AuthPage onSignedIn={setUser} />;
-  return <WorkspacePage onLogout={() => logout().then(() => setUser(null))} />;
+  return (
+    <WorkspacePage
+      user={user}
+      onProfileUpdated={(updated) => setUser((current) => ({ ...current, ...updated }))}
+      onLogout={() => logout().then(() => setUser(null))}
+    />
+  );
 }
