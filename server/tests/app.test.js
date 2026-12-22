@@ -29,6 +29,14 @@ test("registration validates password confirmation before account creation", asy
   assert.equal(response.body.error, "Password and confirm password do not match.");
 });
 
+test("resend OTP validates the email before issuing a new code", async () => {
+  const response = await request(createApp())
+    .post("/api/auth/resend-otp")
+    .send({ email: "not-an-email" })
+    .expect(400);
+  assert.equal(response.body.error, "Enter a valid email address.");
+});
+
 test("login rejects requests without credentials", async () => {
   const response = await request(createApp())
     .post("/api/auth/login")

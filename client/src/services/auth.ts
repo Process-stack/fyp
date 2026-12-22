@@ -49,6 +49,12 @@ export async function verifyOtp(
   return send("verify-otp", { email, otp });
 }
 
+export async function resendOtp(
+  email: string,
+): Promise<{ email: string; isVerified: boolean; message: string }> {
+  return send("resend-otp", { email });
+}
+
 // The access cookie lasts a day, so fall back to the 7-day refresh cookie.
 export async function restoreSession(): Promise<User | null> {
   try {

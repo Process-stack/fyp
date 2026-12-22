@@ -120,7 +120,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "auth", "verify-otp"]
             },
-            "description": "Confirm the emailed 6-digit code. Sets isVerified to true and clears the OTP. The code expires 30 seconds after registration, so set the otp variable and send quickly."
+            "description": "Confirm the emailed 6-digit code. Sets isVerified to true and clears the OTP. The code expires 3 minutes after registration or resend."
           },
           "response": [
             {
@@ -128,6 +128,48 @@
               "status": "OK 200",
               "code": 200,
               "body": "{\n  \"verified\": true,\n  \"isVerified\": true,\n  \"email\": \"avery@example.com\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Resend OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Account is still unverified', function () {",
+                  "  pm.expect(pm.response.json().isVerified).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/resend-otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "resend-otp"]
+            },
+            "description": "Sends a fresh 6-digit OTP for an unverified account. Enforces a 20-second cooldown and rate limiting. The new code is valid for 3 minutes."
+          },
+          "response": [
+            {
+              "name": "New code sent",
+              "status": "OK 200",
+              "code": 200,
+              "body": "{\n  \"email\": \"avery@example.com\",\n  \"isVerified\": false,\n  \"message\": \"A new verification code was sent to your email.\"\n}"
             }
           ]
         },

@@ -3,11 +3,11 @@ import nodemailer from "nodemailer";
 
 const OTP_LENGTH = 6;
 
-// Registration codes are short-lived. Default to 30 seconds; the value can be
-// overridden with OTP_TTL_SECONDS for demo or testing environments.
+// Registration codes are valid for 3 minutes by default; override with
+// OTP_TTL_SECONDS for demo or testing environments.
 const configuredTtl = Number(process.env.OTP_TTL_SECONDS);
 export const OTP_TTL_SECONDS =
-  Number.isInteger(configuredTtl) && configuredTtl > 0 ? configuredTtl : 30;
+  Number.isInteger(configuredTtl) && configuredTtl > 0 ? configuredTtl : 180;
 const OTP_TTL_MS = OTP_TTL_SECONDS * 1000;
 
 let transporter;

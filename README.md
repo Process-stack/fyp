@@ -27,6 +27,7 @@ The fairness tool performs a *within-resume name-masking sensitivity check*. It 
 
 - `POST /api/auth/register` — JSON fields `firstName`, `lastName`, `dob`, `address`, `email`, `password`, and `confirmPassword`; creates an unverified `user` account and emails a 6-digit OTP. The 201 response includes `isVerified: false`, for example `{ "email": "avery@example.com", "isVerified": false, "message": "..." }`. Login is blocked until the OTP is confirmed.
 - `POST /api/auth/verify-otp` — JSON `{ "email": "...", "otp": "123456" }`; marks the account verified and returns `{ "verified": true, "isVerified": true, "email": "..." }`.
+- `POST /api/auth/resend-otp` — JSON `{ "email": "..." }`; sends a fresh OTP for an unverified account with a 20-second cooldown and rate limiting, returning `{ "email": "...", "isVerified": false, "message": "..." }`.
 - `POST /api/auth/login` — JSON `{ "email": "...", "password": "..." }`.
 - `POST /api/auth/refresh` — rotates the refresh token and issues a new access token.
 - `POST /api/auth/logout` — revokes the current refresh token and clears auth cookies.
@@ -36,7 +37,7 @@ The access JWT expires after one day; the refresh JWT expires after seven days a
 
 Passwords are bcrypt-hashed before storage; password hashes and refresh-token hashes are excluded from normal user queries. Registration always assigns the `user` role. Set independent, random `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values before using authentication.
 
-Registration OTPs expire after 30 seconds by default and are stored only as a hash. Set `OTP_TTL_SECONDS` in `server/.env` to change the lifetime; expired codes are rejected and require registering again.
+Registration OTPs expire after 3 minutes (180 seconds) by default and are stored only as a hash. Set `OTP_TTL_SECONDS` in `server/.env` to change the lifetime. When a code expires, `POST /api/auth/resend-otp` issues a new one (20-second cooldown), and the OTP screen shows a **Resend verification code** button.
 
 ## Privacy and safety
 

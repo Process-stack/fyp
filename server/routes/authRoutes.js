@@ -7,6 +7,7 @@ import {
   refreshAccessToken
 } from "../controllers/Login/Login.js";
 import { registerUser } from "../controllers/Registration/Registeration.js";
+import { resendRegistrationOtp } from "../controllers/Registration/ResendOtp.js";
 import { verifyRegistrationOtp } from "../controllers/Registration/VerifyOtp.js";
 import { authenticate } from "../middleware/authenticate.js";
 
@@ -19,8 +20,17 @@ const loginLimiter = rateLimit({
   message: { error: "Too many authentication attempts. Try again later." }
 });
 
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many verification attempts. Try again later." }
+});
+
 router.post("/register", loginLimiter, registerUser);
-router.post("/verify-otp", loginLimiter, verifyRegistrationOtp);
+router.post("/verify-otp", otpLimiter, verifyRegistrationOtp);
+router.post("/resend-otp", otpLimiter, resendRegistrationOtp);
 router.post("/login", loginLimiter, loginUser);
 router.post("/refresh", refreshAccessToken);
 router.post("/logout", logoutUser);

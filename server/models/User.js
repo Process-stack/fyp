@@ -73,6 +73,7 @@ const userSchema = new mongoose.Schema(
     isVerified: { type: Boolean, default: true },
     otpHash: { type: String, select: false, default: null },
     otpExpiresAt: { type: Date, select: false, default: null },
+    otpSentAt: { type: Date, select: false, default: null },
     profile: { type: profileSchema, default: undefined },
     staffProfile: { type: staffProfileSchema, default: undefined },
     refreshTokenHash: { type: String, select: false, default: null }

@@ -20,7 +20,7 @@ export async function verifyRegistrationOtp(req, res, next) {
       return res.json({ verified: true, isVerified: true, email: user.email });
     }
     if (!user.otpHash || !user.otpExpiresAt || user.otpExpiresAt < new Date()) {
-      throw invalid("This code has expired. Register again to get a new one.");
+      throw invalid("This code has expired. Request a new verification code.");
     }
     if (!verifyOtp(otp, user.otpHash)) throw invalid("Incorrect verification code.");
 

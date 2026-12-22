@@ -77,7 +77,8 @@ export async function registerUser(req, res, next) {
       role: "user",
       isVerified: false,
       otpHash: hashOtp(otp),
-      otpExpiresAt: otpExpiry()
+      otpExpiresAt: otpExpiry(),
+      otpSentAt: new Date()
     });
     await user.save();
 

@@ -28,12 +28,12 @@ test("auth JWTs carry user details and the access token expires after one day", 
   }
 });
 
-test("registration OTP is short-lived and verifies against its hash", async () => {
+test("registration OTP expires after three minutes and verifies against its hash", async () => {
   const { OTP_TTL_SECONDS, generateOtp, hashOtp, verifyOtp, otpExpiry } =
     await import("../services/auth/otp.js");
   const configured = Number(process.env.OTP_TTL_SECONDS);
   const expected =
-    Number.isInteger(configured) && configured > 0 ? configured : 30;
+    Number.isInteger(configured) && configured > 0 ? configured : 180;
 
   assert.equal(OTP_TTL_SECONDS, expected);
   const before = Date.now();
