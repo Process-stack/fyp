@@ -1,0 +1,18 @@
+Candidate A
+candidate.a@example.invalid | +000 000 0000 | linkedin.com/in/candidate-a
+
+SUMMARY
+Software engineer with 4 years building web applications and REST APIs.
+
+SKILLS
+Python, Django, PostgreSQL, Docker, AWS, Git, CI/CD, React, TypeScript, SQL
+
+EXPERIENCE
+Built REST APIs with Python, Django and PostgreSQL. Used Docker and Git.
+Developed React and TypeScript dashboards. Deployed on AWS with CI/CD pipelines.
+
+EDUCATION
+BSc Computer Science.
+
+CERTIFICATIONS
+AWS Certified Developer.

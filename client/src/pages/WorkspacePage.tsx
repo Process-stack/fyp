@@ -7,7 +7,9 @@ import {
   Layers3,
   ShieldCheck,
   UserRound,
+  Users,
 } from "lucide-react";
+import AdminPanel from "../components/AdminPanel";
 import AnalysisResults from "../components/AnalysisResults";
 import ComparePanel from "../components/ComparePanel";
 import HistoryPanel from "../components/HistoryPanel";
@@ -158,6 +160,15 @@ function App({ onLogout, user, onProfileUpdated }) {
           >
             <UserRound size={17} /> My profile
           </button>
+          {user.role !== "user" && (
+            <button
+              type="button"
+              className={`nav-item ${view === "admin" ? "nav-item-active" : ""}`}
+              onClick={() => setView("admin")}
+            >
+              <Users size={17} /> User management
+            </button>
+          )}
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-project">
@@ -186,6 +197,8 @@ function App({ onLogout, user, onProfileUpdated }) {
         <div className="page-wrap" id="workspace">
           {view === "profile" ? (
             <ProfilePanel user={user} onProfileUpdated={onProfileUpdated} />
+          ) : view === "admin" ? (
+            <AdminPanel user={user} />
           ) : (
           <>
           <section className="page-heading">

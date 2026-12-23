@@ -1,0 +1,1 @@
+Backend Software Engineer (IT). We are hiring a backend engineer to build REST APIs using Python and Django, work with PostgreSQL and Redis, deploy with Docker, Kubernetes and AWS, and collaborate through Git with CI/CD pipelines. Experience with React, TypeScript, GraphQL and machine learning is a plus.

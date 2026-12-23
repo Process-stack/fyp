@@ -56,6 +56,20 @@ export async function deleteAnalysis(id) {
   await request(`/analyses/${id}`, { method: "DELETE" });
 }
 
+export async function fetchUsers() {
+  const response = await request("/users");
+  return (await response.json()).users;
+}
+
+export async function updateUserRole(id, payload) {
+  const response = await request(`/users/${id}/role`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  return (await response.json()).user;
+}
+
 export async function updateMyProfile(updates) {
   const response = await request("/users/me/profile", {
     method: "PATCH",
