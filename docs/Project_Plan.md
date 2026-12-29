@@ -11,8 +11,8 @@ Follows the sprint plan in the project proposal (28 December 2026 to 30 May 2027
 
 ## Before week 1
 
-- [ ] Backend: IT keywords loaded from `dataset/it-keywords.xlsx` (commit the dataset too)
-- [ ] Frontend: UI restyle
+- [x] Backend: IT keywords loaded from `dataset/it-keywords.xlsx` (commit the dataset too)
+- [x] Frontend: UI restyle
 
 ## Schedule
 
