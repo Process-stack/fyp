@@ -7,8 +7,10 @@ import "./auth.css";
 
 export default function AuthPage({
   onSignedIn,
+  notice,
 }: {
   onSignedIn: (user: User) => void;
+  notice?: string;
 }) {
   const [isSignup, setIsSignup] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
@@ -40,6 +42,7 @@ export default function AuthPage({
 
   return (
     <Login
+      notice={notice}
       onSwitchToSignup={() => setIsSignup(true)}
       onSubmit={async (details: LoginValues) => {
         onSignedIn(await login(details.email, details.password));

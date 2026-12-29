@@ -1,5 +1,11 @@
+import { refreshSession, SESSION_EXPIRED } from "./auth";
+
 async function request(path, options = {}) {
-  const response = await fetch(`/api${path}`, options);
+  let response = await fetch(`/api${path}`, options);
+  if (response.status === 401) {
+    if (await refreshSession()) response = await fetch(`/api${path}`, options);
+    if (response.status === 401) window.dispatchEvent(new Event(SESSION_EXPIRED));
+  }
   if (!response.ok) {
     let message = `Request failed (${response.status}).`;
     try {

@@ -7,9 +7,10 @@ export type LoginValues = { email: string; password: string };
 type Props = {
   onSubmit: (values: LoginValues) => Promise<void>;
   onSwitchToSignup: () => void;
+  notice?: string;
 };
 
-export default function Login({ onSubmit, onSwitchToSignup }: Props) {
+export default function Login({ onSubmit, onSwitchToSignup, notice }: Props) {
   const [error, setError] = useState("");
   const [invalidCredentials, setInvalidCredentials] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,6 +46,11 @@ export default function Login({ onSubmit, onSwitchToSignup }: Props) {
     <AuthLayout>
       <h1>Welcome back</h1>
       <p className="sub">Log in to check your resume.</p>
+      {notice && (
+        <p className="error" role="status">
+          {notice}
+        </p>
+      )}
       <form onSubmit={handleSubmit}>
         <label className="field">
           Email

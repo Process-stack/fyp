@@ -55,6 +55,19 @@ export async function resendOtp(
   return send("resend-otp", { email });
 }
 
+export const SESSION_EXPIRED = "session-expired";
+
+let refreshing: Promise<boolean> | null = null;
+
+// The server rotates the refresh token on each use, so requests that fail at
+// the same time must share one refresh call.
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= send("refresh", {})
+    .then(() => true, () => false)
+    .finally(() => { refreshing = null; });
+  return refreshing;
+}
+
 // The access cookie lasts a day, so fall back to the 7-day refresh cookie.
 export async function restoreSession(): Promise<User | null> {
   try {
