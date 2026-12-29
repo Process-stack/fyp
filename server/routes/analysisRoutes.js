@@ -11,6 +11,7 @@ import {
   requestAdvisory,
   runFairnessAudit
 } from "../controllers/analysisController.js";
+import { authenticate } from "../middleware/authenticate.js";
 
 const router = Router();
 const maxUploadMb = Number(process.env.MAX_UPLOAD_MB || 10);
@@ -44,6 +45,8 @@ const advisoryLimiter = rateLimit({
   message: { error: "Advisory request limit reached. Try again later." }
 });
 
+// Every analysis belongs to a signed-in user. This runs before the upload is read.
+router.use(authenticate);
 router.post("/", upload.single("resume"), createAnalysis);
 router.get("/", listAnalyses);
 router.post("/compare", compareAnalyses);

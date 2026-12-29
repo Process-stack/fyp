@@ -41,7 +41,7 @@ Registration OTPs expire after 3 minutes (180 seconds) by default and are stored
 
 ## Privacy and safety
 
-Analysis endpoints are not yet restricted to authenticated users and do not have tenant isolation. Anyone who can reach the API can view or delete stored analysis history. Do not expose it to the public internet or upload real applicants' resumes without adding per-user access control, consent, retention/deletion policies, and a privacy/security review. Extracted resume text and analysis results are stored in MongoDB so history, fairness checks, and advisory remain available. Uploaded files are processed in memory and are not written to `server/uploads`.
+Analysis endpoints require a signed-in user, and each analysis is visible only to the account that created it. Analyses saved before ownership was added have no owner and are not listed for anyone. Do not upload real applicants' resumes without consent, a retention/deletion policy, and a privacy/security review. Extracted resume text and analysis results are stored in MongoDB so history, fairness checks, and advisory remain available. Uploaded files are processed in memory and are not written to `server/uploads`.
 
 The advisory is disabled unless `OPENAI_API_KEY` is configured and the user explicitly requests it. That action sends the saved resume text and job description to the configured OpenAI API; do not enable it for sensitive data without appropriate consent and governance. Its output is non-authoritative and does not change deterministic scores.
 

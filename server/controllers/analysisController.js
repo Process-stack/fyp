@@ -24,6 +24,11 @@ function getAnalysisId(id) {
   return id;
 }
 
+// Scoping by owner means another user's analysis looks the same as a missing one.
+function ownedBy(req) {
+  return { _id: getAnalysisId(req.params.id), owner: req.auth.sub };
+}
+
 function plainObject(value) {
   return typeof value?.toObject === "function" ? value.toObject() : value;
 }
@@ -40,6 +45,7 @@ export async function createAnalysis(req, res, next) {
     const { text, pageCount } = await extractResume(req.file);
     const result = scoreResumeWithPages(text, jobDescription, parseWeights(req.body.weights), pageCount);
     const analysis = await Analysis.create({
+      owner: req.auth.sub,
       filename: path.basename(req.file.originalname).slice(0, 255),
       jobDescription,
       resumeText: text,
@@ -54,7 +60,7 @@ export async function createAnalysis(req, res, next) {
 
 export async function listAnalyses(req, res, next) {
   try {
-    const analyses = await Analysis.find()
+    const analyses = await Analysis.find({ owner: req.auth.sub })
       .sort({ createdAt: -1 })
       .limit(50)
       .select("-resumeText -jobDescription -explanations");
@@ -66,7 +72,7 @@ export async function listAnalyses(req, res, next) {
 
 export async function getAnalysis(req, res, next) {
   try {
-    const analysis = await Analysis.findById(getAnalysisId(req.params.id));
+    const analysis = await Analysis.findOne(ownedBy(req));
     if (!analysis) return res.status(404).json({ error: "Analysis was not found." });
     res.json({ analysis });
   } catch (error) {
@@ -76,7 +82,7 @@ export async function getAnalysis(req, res, next) {
 
 export async function deleteAnalysis(req, res, next) {
   try {
-    const analysis = await Analysis.findByIdAndDelete(getAnalysisId(req.params.id));
+    const analysis = await Analysis.findOneAndDelete(ownedBy(req));
     if (!analysis) return res.status(404).json({ error: "Analysis was not found." });
     res.status(204).end();
   } catch (error) {
@@ -86,7 +92,7 @@ export async function deleteAnalysis(req, res, next) {
 
 export async function runFairnessAudit(req, res, next) {
   try {
-    const analysis = await Analysis.findById(getAnalysisId(req.params.id)).select("+resumeText");
+    const analysis = await Analysis.findOne(ownedBy(req)).select("+resumeText");
     if (!analysis) return res.status(404).json({ error: "Analysis was not found." });
     analysis.fairnessAudit = createNameMaskAudit(
       analysis.resumeText,
@@ -104,7 +110,7 @@ export async function runFairnessAudit(req, res, next) {
 
 export async function requestAdvisory(req, res, next) {
   try {
-    const analysis = await Analysis.findById(getAnalysisId(req.params.id)).select("+resumeText");
+    const analysis = await Analysis.findOne(ownedBy(req)).select("+resumeText");
     if (!analysis) return res.status(404).json({ error: "Analysis was not found." });
     analysis.advisory = await createAdvisory({
       resumeText: analysis.resumeText,
@@ -122,7 +128,7 @@ export async function requestAdvisory(req, res, next) {
 
 export async function downloadReport(req, res, next) {
   try {
-    const analysis = await Analysis.findById(getAnalysisId(req.params.id));
+    const analysis = await Analysis.findOne(ownedBy(req));
     if (!analysis) return res.status(404).json({ error: "Analysis was not found." });
     const pdf = await createPdfReport(analysis);
     const safeFilename = analysis.filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
@@ -143,7 +149,7 @@ export async function compareAnalyses(req, res, next) {
     if (!Array.isArray(ids) || ids.length !== 2 || !ids.every(mongoose.isValidObjectId)) {
       throw Object.assign(new Error("Provide exactly two valid analysis IDs."), { status: 400 });
     }
-    const found = await Analysis.find({ _id: { $in: ids } }).select(
+    const found = await Analysis.find({ _id: { $in: ids }, owner: req.auth.sub }).select(
       "-resumeText -jobDescription -explanations"
     );
     const ordered = ids.map((id) => found.find((item) => item._id.toString() === id));

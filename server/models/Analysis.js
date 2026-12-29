@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const analysisSchema = new mongoose.Schema(
   {
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     filename: { type: String, required: true, maxlength: 255 },
     jobDescription: { type: String, required: true, maxlength: 50000 },
     resumeText: { type: String, required: true, maxlength: 150000, select: false },
