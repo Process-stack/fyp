@@ -13,7 +13,12 @@ export default function App() {
     sessionCheck.then(setUser);
   }, []);
 
-  if (user === undefined) return <p>Loading…</p>;
+  if (user === undefined)
+    return (
+      <p role="status" style={{ display: "grid", placeItems: "center", minHeight: "100vh", margin: 0, color: "var(--muted)" }}>
+        Loading…
+      </p>
+    );
   if (!user) return <AuthPage onSignedIn={setUser} />;
   return (
     <WorkspacePage
