@@ -6,7 +6,11 @@ import {
   scoreResumeWithPages
 } from "../services/scoring/scoreResume.js";
 import { createNameMaskAudit } from "../services/fairness/nameMaskAudit.js";
-import { findItKeywords, itKeywordMatch } from "../services/scoring/itKeywords.js";
+import { findItKeywords, itKeywordMatch, loadItKeywords } from "../services/scoring/itKeywords.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import XLSX from "xlsx";
 
 const resumeText = `Alex Morgan
 alex.morgan@example.com | +1 555 123 4567 | linkedin.com/in/alexmorgan
@@ -50,6 +54,32 @@ test("returns bounded weighted pillar scores and sentence-level term evidence", 
   assert.ok(result.keywords.matched.includes("python"));
   assert.ok(result.explanations.some((item) => item.matchedTerms.includes("python")));
   assert.equal(result.metrics.formatting.pageCount, 2);
+});
+
+test("IT keywords are read from the Excel dataset", () => {
+  const keywords = loadItKeywords();
+  assert.ok(keywords.length >= 100);
+  assert.ok(keywords.some((item) => item.name === "Python" && item.aliases.includes("python")));
+
+  // A different workbook can be supplied via loadItKeywords / IT_KEYWORDS_XLSX.
+  const temp = path.join(os.tmpdir(), `resumelens-keywords-${Date.now()}.xlsx`);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.json_to_sheet([
+      { ID: "T-001", Category: "Test", Keyword: "Kubernetes", Aliases: "k8s; kube" }
+    ]),
+    "IT_Keywords"
+  );
+  XLSX.writeFile(workbook, temp);
+  try {
+    const custom = loadItKeywords(temp);
+    assert.equal(custom.length, 1);
+    assert.equal(custom[0].name, "Kubernetes");
+    assert.deepEqual(custom[0].aliases, ["k8s", "kube"]);
+  } finally {
+    fs.unlinkSync(temp);
+  }
 });
 
 test("detects IT skills from aliases without matching inside longer words", () => {
