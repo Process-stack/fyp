@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { User } from "../../models/User.js";
 import { generateOtp, hashOtp, otpExpiry, sendOtpEmail } from "../../services/auth/otp.js";
+import { passwordError } from "../../services/auth/passwordRules.js";
 
 function invalidRegistration(message) {
   return Object.assign(new Error(message), { status: 400 });
@@ -28,12 +29,8 @@ function getRegistrationData(body) {
   if (Number.isNaN(dateOfBirth.getTime()) || dateOfBirth > new Date()) {
     throw invalidRegistration("Enter a valid date of birth that is not in the future.");
   }
-  if (Buffer.byteLength(password, "utf8") > 72) {
-    throw invalidRegistration("Password must be no more than 72 bytes.");
-  }
-  if (password.length < 8) {
-    throw invalidRegistration("Password must be at least 8 characters long.");
-  }
+  const weakPassword = passwordError(password);
+  if (weakPassword) throw invalidRegistration(weakPassword);
   if (password !== confirmPassword) {
     throw invalidRegistration("Password and confirm password do not match.");
   }

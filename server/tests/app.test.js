@@ -31,11 +31,36 @@ test("registration validates password confirmation before account creation", asy
       dob: "1998-05-04",
       address: "12 Main Street",
       email: "avery@example.com",
-      password: "a-secure-password",
+      password: "A-secure-passw0rd",
       confirmPassword: "different-password"
     })
     .expect(400);
   assert.equal(response.body.error, "Password and confirm password do not match.");
+});
+
+test("registration rejects a weak password even when the signup form is bypassed", async () => {
+  const response = await request(createApp())
+    .post("/api/auth/register")
+    .send({
+      firstName: "Avery",
+      lastName: "Morgan",
+      dob: "1998-05-04",
+      address: "12 Main Street",
+      email: "avery@example.com",
+      password: "password",
+      confirmPassword: "password"
+    })
+    .expect(400);
+  assert.equal(
+    response.body.error,
+    "Password must contain an uppercase letter, a number, a special character."
+  );
+});
+
+test("analysis responses never include the extracted CV text", () => {
+  const analysis = new Analysis({ filename: "cv.pdf", resumeText: "private CV text" });
+  assert.equal(analysis.resumeText, "private CV text");
+  assert.equal("resumeText" in JSON.parse(JSON.stringify(analysis)), false);
 });
 
 test("resend OTP validates the email before issuing a new code", async () => {

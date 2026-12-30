@@ -22,7 +22,8 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
     fileSize: maxUploadMb * 1024 * 1024,
-    fieldSize: 50 * 1024,
+    // 50,000 characters can take up to four bytes each in non-English text.
+    fieldSize: 200 * 1024,
     fields: 2,
     files: 1,
     parts: 3

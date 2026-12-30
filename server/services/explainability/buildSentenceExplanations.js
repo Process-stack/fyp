@@ -1,9 +1,7 @@
-import { contentTerms } from "../scoring/terms.js";
+import { contentTerms, splitSentences } from "../scoring/terms.js";
 
 export function buildSentenceExplanations(resumeText, rankedTerms) {
-  return resumeText
-    .split(/(?<=[.!?])\s+|\n+/)
-    .map((sentence) => sentence.trim())
+  return splitSentences(resumeText)
     .filter((sentence) => sentence.length >= 25)
     .map((sentence) => {
       const sentenceTerms = new Set(contentTerms(sentence));

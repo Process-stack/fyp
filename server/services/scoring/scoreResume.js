@@ -1,6 +1,6 @@
 import { buildSentenceExplanations } from "../explainability/buildSentenceExplanations.js";
 import { itKeywordMatch } from "./itKeywords.js";
-import { contentTerms } from "./terms.js";
+import { contentTerms, splitSentences } from "./terms.js";
 
 const SECTION_PATTERNS = {
   summary: /\b(summary|profile|objective|about me)\b/i,
@@ -54,7 +54,7 @@ export function normalizeWeights(input = {}) {
 }
 
 function keywordAnalysis(resumeText, jobDescription) {
-  const jdSentences = jobDescription.split(/[.!?\n]+/).filter((sentence) => sentence.trim());
+  const jdSentences = splitSentences(jobDescription);
   const jdTerms = contentTerms(jobDescription);
   const resumeTerms = contentTerms(resumeText);
   const jdFrequency = new Map();
@@ -239,9 +239,13 @@ export function scoreResumeWithPages(resumeText, jobDescription, inputWeights, p
   return result;
 }
 
+const DOCUMENT_TITLE = /^(curriculum vitae|cv|r[eé]sum[eé])$/i;
+
 export function maskCandidateName(resumeText) {
   const lines = resumeText.split("\n");
-  const firstContentLineIndex = lines.findIndex((line) => line.trim());
+  const firstContentLineIndex = lines.findIndex(
+    (line) => line.trim() && !DOCUMENT_TITLE.test(line.trim())
+  );
   if (firstContentLineIndex < 0) return { text: resumeText, masked: false };
 
   const candidateLine = lines[firstContentLineIndex].trim();
@@ -252,9 +256,11 @@ export function maskCandidateName(resumeText) {
     !Object.values(SECTION_PATTERNS).some((pattern) => pattern.test(candidateName));
   if (!looksLikeName) return { text: resumeText, masked: false };
 
-  lines[firstContentLineIndex] = lines[firstContentLineIndex].replace(
-    candidateName,
-    "[NAME MASKED]"
-  );
-  return { text: lines.join("\n"), masked: true };
+  // Mask every mention of the full name, not only the heading.
+  const escapedName = candidateName
+    .split(/\s+/)
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("\\s+");
+  const everyMention = new RegExp(`(?<![\\p{L}\\p{N}])${escapedName}(?![\\p{L}\\p{N}])`, "giu");
+  return { text: resumeText.replace(everyMention, "[NAME MASKED]"), masked: true };
 }

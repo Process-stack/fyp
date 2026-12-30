@@ -71,18 +71,25 @@ function normalize(value) {
     .trim()} `;
 }
 
-function containsAlias(normalizedText, alias) {
+function containsAlias(normalizedText, alias, originalText) {
+  // "go" is also an everyday verb, so only the capitalised language name counts.
+  if (alias === "go") {
+    return /(^|[^A-Za-z0-9])(Go|GO)(?![A-Za-z0-9])(?!\s+to\b)/.test(originalText);
+  }
   const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // Boundaries stop short aliases from matching inside longer words
   // (e.g. "js" in "json", "go" in "google", "java" in "javascript").
-  return new RegExp(`(^|[^a-z0-9])${escaped}(?![a-z0-9])`).test(normalizedText);
+  // Longer names may be plural ("REST APIs").
+  const plural = alias.length > 3 ? "s?" : "";
+  return new RegExp(`(^|[^a-z0-9])${escaped}${plural}(?![a-z0-9])`).test(normalizedText);
 }
 
 export function findItKeywords(text) {
   const normalized = normalize(text);
+  const original = typeof text === "string" ? text : "";
   return getItKeywords()
     .filter((keyword) =>
-      keyword.aliases.some((alias) => containsAlias(normalized, alias))
+      keyword.aliases.some((alias) => containsAlias(normalized, alias, original))
     )
     .map((keyword) => keyword.name);
 }

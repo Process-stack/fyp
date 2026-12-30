@@ -44,7 +44,17 @@ const analysisSchema = new mongoose.Schema(
     fairnessAudit: { type: mongoose.Schema.Types.Mixed, default: null },
     advisory: { type: String, default: null, maxlength: 6000 }
   },
-  { timestamps: true, versionKey: false }
+  {
+    timestamps: true,
+    versionKey: false,
+    toJSON: {
+      // The extracted CV text is only needed on the server, so never send it back.
+      transform(document, json) {
+        delete json.resumeText;
+        return json;
+      }
+    }
+  }
 );
 
 export const Analysis = mongoose.model("Analysis", analysisSchema);

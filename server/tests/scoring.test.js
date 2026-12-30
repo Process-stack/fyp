@@ -7,6 +7,7 @@ import {
 } from "../services/scoring/scoreResume.js";
 import { createNameMaskAudit } from "../services/fairness/nameMaskAudit.js";
 import { findItKeywords, itKeywordMatch, loadItKeywords } from "../services/scoring/itKeywords.js";
+import { contentTerms } from "../services/scoring/terms.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -130,4 +131,44 @@ test("reports name-mask sensitivity without labeling it demographic parity", () 
   assert.equal(audit.masked, true);
   assert.equal(audit.parityIndex, 100 - audit.absoluteDifference);
   assert.match(audit.interpretation, /not demographic parity/);
+});
+
+test("a term at the end of a sentence matches the same term elsewhere", () => {
+  assert.deepEqual(contentTerms("Knows Docker. Uses Node.js, C++ and C#."), [
+    "knows",
+    "docker",
+    "uses",
+    "node.js",
+    "c++",
+    "c#"
+  ]);
+
+  const job = "Build services with Docker. Work with PostgreSQL. Good teamwork.";
+  const commas = scoreResumeWithPages("Skills include Docker, PostgreSQL, teamwork, services", job, undefined, 1);
+  const stops = scoreResumeWithPages("Skills include Docker. PostgreSQL. teamwork. services", job, undefined, 1);
+  assert.equal(commas.pillars.relevance, stops.pillars.relevance);
+  for (const term of ["docker", "postgresql", "teamwork"]) {
+    assert.ok(commas.keywords.matched.includes(term), term);
+  }
+});
+
+test("job-advert filler words are not treated as keywords", () => {
+  assert.deepEqual(contentTerms("We are looking for strong candidates. Must have Python experience."), [
+    "python"
+  ]);
+});
+
+test("IT keywords accept plurals and ignore the verb go", () => {
+  assert.deepEqual(findItKeywords("Built REST APIs."), ["REST API"]);
+  assert.deepEqual(findItKeywords("Ready to go the extra mile. Go to market plans."), []);
+  assert.deepEqual(findItKeywords("Services written in Go and Python."), ["Python", "Go"]);
+});
+
+test("name masking skips a document title and covers every mention", () => {
+  const masked = maskCandidateName(
+    "CURRICULUM VITAE\nAlex Morgan\nReferences for Alex Morgan are available. ALEX MORGAN"
+  );
+  assert.equal(masked.masked, true);
+  assert.match(masked.text, /^CURRICULUM VITAE\n\[NAME MASKED\]/);
+  assert.doesNotMatch(masked.text, /alex morgan/i);
 });

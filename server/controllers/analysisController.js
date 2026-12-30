@@ -131,7 +131,7 @@ export async function downloadReport(req, res, next) {
     const analysis = await Analysis.findOne(ownedBy(req));
     if (!analysis) return res.status(404).json({ error: "Analysis was not found." });
     const pdf = await createPdfReport(analysis);
-    const safeFilename = analysis.filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
+    const safeFilename = analysis.filename.replace(/\.(pdf|docx)$/i, "").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
     res.set({
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="analysis-${safeFilename}.pdf"`,
