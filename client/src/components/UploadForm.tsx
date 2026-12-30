@@ -51,9 +51,19 @@ export default function UploadForm({ onAnalyze, submitting }) {
         onDrop={(event) => { event.preventDefault(); setDragging(false); chooseFile(event.dataTransfer.files); }}
         role="button"
         tabIndex={0}
-        onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") inputRef.current?.click(); }}
+        onKeyDown={(event) => {
+          // Ignore keys pressed on the remove button inside this area.
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
       >
-        <input ref={inputRef} type="file" accept=".pdf,.docx" hidden onChange={(event) => chooseFile(event.target.files)} />
+        <input ref={inputRef} type="file" accept=".pdf,.docx" hidden onChange={(event) => {
+          chooseFile(event.target.files);
+          event.target.value = ""; // lets the same file be chosen again after removing it
+        }} />
         <span className="upload-icon">{file ? <FileText size={22} /> : <UploadCloud size={22} />}</span>
         <div>
           <strong>{file ? file.name : "Drop your resume here"}</strong>

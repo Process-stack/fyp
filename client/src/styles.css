@@ -310,6 +310,7 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent
 @media (max-width: 900px) {
   .sidebar { width: 68px; align-items: center; padding: 20px 8px; }
   .brand { margin: 4px 0 32px; }
+  .brand small { display: none; }
   .brand > span:not(.brand-mark), .nav-item:not(.nav-item-active) { font-size: 0; }
   .nav-item-active { font-size: 0; }
   .side-nav { width: 100%; }

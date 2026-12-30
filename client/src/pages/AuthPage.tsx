@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { login, register, type User } from "../services/auth";
+import { ApiError, login, register, resendOtp, type User } from "../services/auth";
 import Login, { type LoginValues } from "./Login";
 import OtpPage from "./OtpPage";
 import Signup, { type SignupValues } from "./Signup";
@@ -45,7 +45,20 @@ export default function AuthPage({
       notice={notice}
       onSwitchToSignup={() => setIsSignup(true)}
       onSubmit={async (details: LoginValues) => {
-        onSignedIn(await login(details.email, details.password));
+        try {
+          onSignedIn(await login(details.email, details.password));
+        } catch (error) {
+          // 403 means the password was right but the email was never verified.
+          // Send a new code and open the code screen instead of leaving a dead end.
+          if (!(error instanceof ApiError) || error.status !== 403) throw error;
+          try {
+            await resendOtp(details.email);
+          } catch (resendError) {
+            // 429: a code was sent seconds ago and is still valid.
+            if (!(resendError instanceof ApiError) || resendError.status !== 429) throw resendError;
+          }
+          setPendingEmail(details.email);
+        }
       }}
     />
   );

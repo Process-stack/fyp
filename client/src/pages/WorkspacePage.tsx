@@ -189,7 +189,7 @@ function App({ onLogout, user, onProfileUpdated }) {
       <main className="main-content" id="top">
         <header className="topbar">
           <div className="topbar-right">
-            <span className="status-indicator" /> Local-only workspace
+            <span className="status-indicator" /> {user.email}
             <button onClick={onLogout}>Log out</button>
           </div>
         </header>

@@ -91,7 +91,8 @@ export async function downloadReport(id, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `analysis-${filename.replace(/[^a-zA-Z0-9._-]/g, "_")}.pdf`;
+  link.download = `analysis-${filename.replace(/\.(pdf|docx)$/i, "").replace(/[^a-zA-Z0-9._-]/g, "_")}.pdf`;
   link.click();
-  URL.revokeObjectURL(url);
+  // Safari cancels the download if the URL is released straight away.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

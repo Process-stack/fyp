@@ -82,5 +82,6 @@ export async function restoreSession(): Promise<User | null> {
 }
 
 export async function logout() {
-  await fetch("/api/auth/logout", { method: "POST" });
+  // Leave the workspace even if the server cannot be reached.
+  await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
 }
