@@ -17,7 +17,7 @@ To production-build the frontend, run `npm run build`; start the API with `npm s
 
 ## What the score means
 
-The overall score is the weighted mean of three deterministic 0–100 pillars: job-description relevance (TF-IDF-style term importance, BM25-style frequency saturation, and coverage), ATS/template signals, and document readability/formatting signals. Weights can be adjusted and are normalized to 100%. The result is a decision-support signal, not a hiring recommendation. Sentence evidence is derived from the uploaded text and matched job-description terms.
+The overall score is the weighted mean of three deterministic 0–100 pillars: job-description relevance (TF-IDF-style term importance, BM25-style frequency saturation, and coverage), ATS/template signals, and document readability/formatting signals. Weights can be adjusted and are normalized to 100%. The result is a decision-support signal, not a hiring recommendation. Common job-advert words (for example "looking", "strong", "experience") are ignored so they do not count as keywords. Sentence evidence is derived from the uploaded text and matched job-description terms.
 
 For IT roles, an external **Excel keyword dataset** (`dataset/it-keywords.xlsx`, sheet `IT_Keywords`) defines 100 skills across languages, frameworks, databases, cloud/DevOps, data/AI, and engineering practices. Columns are `ID`, `Category`, `Keyword` (canonical name), `Aliases` (semicolon-separated), and `Notes`. `server/services/scoring/itKeywords.js` loads this workbook at runtime and reloads it automatically when the file changes; set `IT_KEYWORDS_XLSX` in `server/.env` to use a different workbook. Aliases such as `js`, `nodejs`, `k8s`, or `postgres` map to a canonical skill name and are matched with word boundaries to avoid false positives (for example, `js` does not match `json`). The analysis response includes `keywords.it` with `jobKeywords`, `matched`, `missing`, and a `coverage` percentage, and these skills contribute a small share of the relevance pillar when IT terms are present. Non-IT job descriptions keep the generic relevance score.
 
@@ -25,7 +25,7 @@ The fairness tool performs a *within-resume name-masking sensitivity check*. It 
 
 ## Authentication
 
-- `POST /api/auth/register` — JSON fields `firstName`, `lastName`, `dob`, `address`, `email`, `password`, and `confirmPassword`; creates an unverified `user` account and emails a 6-digit OTP. The 201 response includes `isVerified: false`, for example `{ "email": "avery@example.com", "isVerified": false, "message": "..." }`. Login is blocked until the OTP is confirmed.
+- `POST /api/auth/register` — JSON fields `firstName`, `lastName`, `dob`, `address`, `email`, `password`, and `confirmPassword`; creates an unverified `user` account and emails a 6-digit OTP. The 201 response includes `isVerified: false`, for example `{ "email": "avery@example.com", "isVerified": false, "message": "..." }`. Login is blocked until the OTP is confirmed. Passwords need at least 8 characters with a lowercase letter, an uppercase letter, a number and a special character; the server enforces this as well as the form.
 - `POST /api/auth/verify-otp` — JSON `{ "email": "...", "otp": "123456" }`; marks the account verified and returns `{ "verified": true, "isVerified": true, "email": "..." }`.
 - `POST /api/auth/resend-otp` — JSON `{ "email": "..." }`; sends a fresh OTP for an unverified account with a 20-second cooldown and rate limiting, returning `{ "email": "...", "isVerified": false, "message": "..." }`.
 - `POST /api/auth/login` — JSON `{ "email": "...", "password": "..." }`.
@@ -59,6 +59,6 @@ The advisory is disabled unless `OPENAI_API_KEY` is configured and the user expl
 
 ## Postman
 
-Import `postman/ResumeLens.postman_collection.json` into Postman. Set the `baseUrl` collection variable to the API address (`http://localhost:5001` locally). The **Register** request shows `isVerified: false` in its 201 example response; after running **Verify OTP** with the emailed code, the account is verified and **Login** succeeds. Successful login/refresh responses expose an `accessToken` that the other requests send automatically via the `accessToken` collection variable.
+Import `postman/ResumeLens.postman_collection.json` into Postman. Set the `baseUrl` collection variable to the API address (`http://localhost:5001` locally). The **Register** request shows `isVerified: false` in its 201 example response; after running **Verify OTP** with the emailed code, the account is verified and **Login** succeeds. Every request has tests, so the Collection Runner shows pass or fail; choose a CV file in **Create Analysis** first. Successful login/refresh responses expose an `accessToken` that the other requests send automatically via the `accessToken` collection variable.
 
 `npm test` runs server tests; `npm run build` validates the frontend.

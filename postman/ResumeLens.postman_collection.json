@@ -2,15 +2,35 @@
   "info": {
     "_postman_id": "a1f2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
     "name": "ResumeLens - Explainable & Fair Resume Analysis",
-    "description": "API collection for the FYP project. The Register request demonstrates that a new account is created with isVerified: false; after Verify OTP the account is verified and Login succeeds. Set the baseUrl variable to http://localhost:5001 before running.",
+    "description": "API collection for the FYP project. The Register request demonstrates that a new account is created with isVerified: false; after Verify OTP the account is verified and Login succeeds. Set the baseUrl variable to http://localhost:5001 before running. Every request sends the accessToken variable, which Login fills in automatically. The Analyses folder needs a signed-in, verified account; choose a PDF or DOCX file in Create Analysis before running it.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:5001", "type": "string" },
-    { "key": "accessToken", "value": "", "type": "string" },
-    { "key": "resumeId", "value": "", "type": "string" },
-    { "key": "email", "value": "avery@example.com", "type": "string" },
-    { "key": "otp", "value": "123456", "type": "string" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resumeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "avery@example.com",
+      "type": "string"
+    },
+    {
+      "key": "otp",
+      "value": "123456",
+      "type": "string"
+    }
   ],
   "item": [
     {
@@ -20,8 +40,13 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/api/health",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "health"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
         },
         "description": "Service and MongoDB connection status."
       },
@@ -31,6 +56,19 @@
           "status": "OK 200",
           "code": 200,
           "body": "{\n  \"status\": \"ok\",\n  \"database\": \"connected\"\n}"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
         }
       ]
     },
@@ -60,16 +98,31 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Avery\",\n  \"lastName\": \"Morgan\",\n  \"dob\": \"1998-05-04\",\n  \"address\": \"12 Main Street\",\n  \"email\": \"avery@example.com\",\n  \"password\": \"a-secure-password\",\n  \"confirmPassword\": \"a-secure-password\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"firstName\": \"Avery\",\n  \"lastName\": \"Morgan\",\n  \"dob\": \"1998-05-04\",\n  \"address\": \"12 Main Street\",\n  \"email\": \"avery@example.com\",\n  \"password\": \"A-secure-passw0rd\",\n  \"confirmPassword\": \"A-secure-passw0rd\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "register"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
             },
             "description": "Creates an unverified user account (role: user) and emails a 6-digit OTP. The 201 response includes isVerified: false. Use a unique email on each run."
           },
@@ -109,16 +162,31 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/verify-otp",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "verify-otp"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-otp"
+              ]
             },
             "description": "Confirm the emailed 6-digit code. Sets isVerified to true and clears the OTP. The code expires 3 minutes after registration or resend."
           },
@@ -151,16 +219,31 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{email}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/resend-otp",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "resend-otp"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "resend-otp"
+              ]
             },
             "description": "Sends a fresh 6-digit OTP for an unverified account. Enforces a 20-second cooldown and rate limiting. The new code is valid for 3 minutes."
           },
@@ -193,16 +276,31 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"a-secure-password\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"A-secure-passw0rd\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             },
             "description": "Signs in a verified user. Returns an accessToken in the body and auth cookies in the headers. Login is rejected with 403 until OTP verification is complete."
           },
@@ -225,28 +323,85 @@
           "name": "Refresh",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/auth/refresh",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "refresh"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
             },
             "description": "Rotates the refresh token cookie and issues a new access token."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Me",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             },
             "description": "Returns the signed-in user's profile. Requires a Bearer access token or the access cookie."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No password or token hashes are returned', function () {",
+                  "  pm.expect(pm.response.text()).to.not.match(/Hash/);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Logout",
@@ -255,17 +410,62 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/auth/logout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "logout"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
             },
             "description": "Revokes the refresh token and clears auth cookies. Returns 204 No Content."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
       "name": "Analyses",
       "item": [
+        {
+          "name": "List Analyses without login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/api/analyses",
+            "description": "Shows that analyses are private. Run it after Logout, so no login cookie is left."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
         {
           "name": "Create Analysis",
           "event": [
@@ -274,9 +474,21 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('resumeId', pm.response.json().analysis._id || pm.response.json().id);",
-                  "}"
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const analysis = pm.response.json().analysis;",
+                  "pm.collectionVariables.set('resumeId', analysis._id);",
+                  "pm.test('Score is between 0 and 100', function () {",
+                  "  pm.expect(analysis.score).to.be.within(0, 100);",
+                  "});",
+                  "pm.test('Weights add up to 100', function () {",
+                  "  const { relevance, ats, formatting } = analysis.weights;",
+                  "  pm.expect(relevance + ats + formatting).to.be.closeTo(100, 0.01);",
+                  "});",
+                  "pm.test('Extracted CV text is not sent back', function () {",
+                  "  pm.expect(analysis).to.not.have.property('resumeText');",
+                  "});"
                 ]
               }
             }
@@ -287,14 +499,28 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "resume", "type": "file", "src": [], "description": "PDF or DOCX resume" },
-                { "key": "jobDescription", "type": "text", "value": "A sufficiently long job description to validate the request." }
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": [],
+                  "description": "PDF or DOCX resume"
+                },
+                {
+                  "key": "jobDescription",
+                  "type": "text",
+                  "value": "A sufficiently long job description to validate the request."
+                }
               ]
             },
             "url": {
               "raw": "{{baseUrl}}/api/analyses",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses"
+              ]
             },
             "description": "Uploads a PDF/DOCX resume plus a job description and returns deterministic scores with sentence-level evidence."
           }
@@ -306,11 +532,33 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/analyses",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses"
+              ]
             },
             "description": "Lists persisted analysis history."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('The new analysis is in the history', function () {",
+                  "  const ids = pm.response.json().analyses.map((item) => item._id);",
+                  "  pm.expect(ids).to.include(pm.collectionVariables.get('resumeId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get Analysis",
@@ -319,39 +567,127 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/analyses/{{resumeId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses", "{{resumeId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{resumeId}}"
+              ]
             },
             "description": "Returns the details of a single analysis."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Fairness Audit",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/analyses/{{resumeId}}/fairness",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses", "{{resumeId}}", "fairness"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{resumeId}}",
+                "fairness"
+              ]
             },
             "description": "Runs the within-resume name-masking sensitivity check and reports score invariance."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Audit result is attached', function () {",
+                  "  pm.expect(pm.response.json().analysis.fairnessAudit).to.have.property('maskedScore');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Advisory",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/analyses/{{resumeId}}/advisory",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses", "{{resumeId}}", "advisory"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{resumeId}}",
+                "advisory"
+              ]
             },
             "description": "Optional AI advisory. Only enabled when OPENAI_API_KEY is configured. Does not change deterministic scores."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 when OPENAI_API_KEY is set, otherwise 503', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Report PDF",
@@ -360,29 +696,83 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/analyses/{{resumeId}}/report",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses", "{{resumeId}}", "report"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{resumeId}}",
+                "report"
+              ]
             },
             "description": "Downloads the analysis as a PDF report."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is a PDF', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Compare",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"ids\": [\"{{resumeId}}\", \"{{resumeId}}\"]\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/api/analyses/compare",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses", "compare"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "compare"
+              ]
             },
             "description": "Compares exactly two saved analyses."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Two analyses are returned', function () {",
+                  "  pm.expect(pm.response.json().analyses).to.have.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Delete Analysis",
@@ -391,13 +781,42 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/analyses/{{resumeId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "analyses", "{{resumeId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{resumeId}}"
+              ]
             },
             "description": "Deletes an analysis from history."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  }
 }
