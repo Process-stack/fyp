@@ -42,6 +42,9 @@ All work finishes by 1 May 2027. The plan keeps the order of the proposal's spri
 - [x] Week 1 backend: login required, analyses belong to their owner
 - [x] Week 1 frontend: expired sessions return to login
 - [x] Week 1 fixes: keyword matching, unverified login, password rules, Postman
+- [x] Week 2 backend: forgot and reset password (done early, 31 Dec)
+- [x] Week 2 frontend: forgot and reset password screens (done early, 31 Dec)
+- [x] Week 2 update: Mongoose 9, all earlier features retested (done early, 31 Dec)
 
 ## Proposal objectives and where they are met
 
