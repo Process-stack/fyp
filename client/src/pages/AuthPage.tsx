@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ApiError, login, register, resendOtp, type User } from "../services/auth";
+import ForgotPassword from "./ForgotPassword";
 import Login, { type LoginValues } from "./Login";
 import OtpPage from "./OtpPage";
 import Signup, { type SignupValues } from "./Signup";
@@ -8,11 +9,16 @@ import "./auth.css";
 export default function AuthPage({
   onSignedIn,
   notice,
+  success,
+  startOnForgot = false,
 }: {
   onSignedIn: (user: User) => void;
   notice?: string;
+  success?: string;
+  startOnForgot?: boolean;
 }) {
   const [isSignup, setIsSignup] = useState(false);
+  const [isForgot, setIsForgot] = useState(startOnForgot);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   if (pendingEmail) {
@@ -27,6 +33,8 @@ export default function AuthPage({
       />
     );
   }
+
+  if (isForgot) return <ForgotPassword onBackToLogin={() => setIsForgot(false)} />;
 
   if (isSignup) {
     return (
@@ -43,6 +51,8 @@ export default function AuthPage({
   return (
     <Login
       notice={notice}
+      success={success}
+      onForgotPassword={() => setIsForgot(true)}
       onSwitchToSignup={() => setIsSignup(true)}
       onSubmit={async (details: LoginValues) => {
         try {

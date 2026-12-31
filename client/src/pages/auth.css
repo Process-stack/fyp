@@ -99,6 +99,15 @@
   border-radius: var(--r-sm);
   font-size: 13px;
 }
+.auth-box .success {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--good);
+  background: var(--good-soft);
+  border-radius: var(--r-sm);
+  font-size: 13px;
+}
+.auth-box .forgot-link { justify-self: end; align-self: flex-end; margin-top: -4px; font-size: 13px; }
 .otp-email { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
 .auth-box .otp-code {
   height: 60px;

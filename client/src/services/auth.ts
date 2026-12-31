@@ -55,6 +55,18 @@ export async function resendOtp(
   return send("resend-otp", { email });
 }
 
+export async function forgotPassword(email: string): Promise<{ message: string }> {
+  return send("forgot-password", { email });
+}
+
+export async function resetPassword(
+  token: string,
+  password: string,
+  confirmPassword: string,
+): Promise<{ message: string }> {
+  return send("reset-password", { token, password, confirmPassword });
+}
+
 export const SESSION_EXPIRED = "session-expired";
 
 let refreshing: Promise<boolean> | null = null;

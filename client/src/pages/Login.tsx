@@ -7,10 +7,18 @@ export type LoginValues = { email: string; password: string };
 type Props = {
   onSubmit: (values: LoginValues) => Promise<void>;
   onSwitchToSignup: () => void;
+  onForgotPassword: () => void;
   notice?: string;
+  success?: string;
 };
 
-export default function Login({ onSubmit, onSwitchToSignup, notice }: Props) {
+export default function Login({
+  onSubmit,
+  onSwitchToSignup,
+  onForgotPassword,
+  notice,
+  success,
+}: Props) {
   const [error, setError] = useState("");
   const [invalidCredentials, setInvalidCredentials] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,6 +59,7 @@ export default function Login({ onSubmit, onSwitchToSignup, notice }: Props) {
           {notice}
         </p>
       )}
+      {success && <p className="success" role="status">{success}</p>}
       <form onSubmit={handleSubmit}>
         <label className="field">
           Email
@@ -83,6 +92,9 @@ export default function Login({ onSubmit, onSwitchToSignup, notice }: Props) {
             {error}
           </p>
         )}
+        <button type="button" className="switch forgot-link" onClick={onForgotPassword}>
+          Forgot password?
+        </button>
         <button className="submit" disabled={busy}>
           {busy ? "Logging in…" : "Log in"}
         </button>
