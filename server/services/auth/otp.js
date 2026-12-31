@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import nodemailer from "nodemailer";
+import { sendMail } from "./mailer.js";
 
 const OTP_LENGTH = 6;
 
@@ -9,8 +9,6 @@ const configuredTtl = Number(process.env.OTP_TTL_SECONDS);
 export const OTP_TTL_SECONDS =
   Number.isInteger(configuredTtl) && configuredTtl > 0 ? configuredTtl : 180;
 const OTP_TTL_MS = OTP_TTL_SECONDS * 1000;
-
-let transporter;
 
 export function generateOtp() {
   return String(crypto.randomInt(0, 10 ** OTP_LENGTH)).padStart(OTP_LENGTH, "0");
@@ -39,29 +37,9 @@ function expiryLabel() {
   return `${OTP_TTL_SECONDS} second${OTP_TTL_SECONDS === 1 ? "" : "s"}`;
 }
 
-function getTransporter() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    throw Object.assign(
-      new Error("Email verification is not configured. Set SMTP_HOST, SMTP_USER and SMTP_PASS."),
-      { status: 503 }
-    );
-  }
-  const port = Number(SMTP_PORT || 587);
-  transporter ??= nodemailer.createTransport({
-    host: SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS }
-  });
-  return transporter;
-}
-
 export async function sendOtpEmail(email, otp) {
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
   const expiresIn = expiryLabel();
-  await getTransporter().sendMail({
-    from,
+  await sendMail({
     to: email,
     subject: "Your ResumeLens verification code",
     text: `Your verification code is ${otp}. It expires in ${expiresIn}. If you did not create this account, you can ignore this email.`,

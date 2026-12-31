@@ -1,5 +1,5 @@
-// Mirrors getPasswordError in client/src/pages/Signup.tsx. The server check is
-// the one that counts, because requests can skip the signup form.
+// Mirrors getPasswordError in client/src/services/passwordRules.ts. The server check is
+// the one that counts, because requests can skip the web forms.
 export function passwordError(password) {
   const problems = [];
   if (password.length < 8) problems.push("at least 8 characters");
