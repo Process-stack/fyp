@@ -74,9 +74,10 @@ const userSchema = new mongoose.Schema(
     otpHash: { type: String, select: false, default: null },
     otpExpiresAt: { type: Date, select: false, default: null },
     otpSentAt: { type: Date, select: false, default: null },
-    resetTokenHash: { type: String, select: false, default: null },
-    resetExpiresAt: { type: Date, select: false, default: null },
-    resetSentAt: { type: Date, select: false, default: null },
+    resetOtpHash: { type: String, select: false, default: null },
+    resetOtpExpiresAt: { type: Date, select: false, default: null },
+    resetOtpSentAt: { type: Date, select: false, default: null },
+    resetOtpAttempts: { type: Number, select: false, default: 0 },
     profile: { type: profileSchema, default: undefined },
     staffProfile: { type: staffProfileSchema, default: undefined },
     refreshTokenHash: { type: String, select: false, default: null }

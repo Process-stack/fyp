@@ -4,10 +4,11 @@ import bcrypt from "bcryptjs";
 import request from "supertest";
 import { createApp } from "../app.js";
 import { User } from "../models/User.js";
-import { buildResetLink, hashResetToken } from "../services/auth/passwordReset.js";
 
-const token = "a".repeat(64);
+const email = "avery@example.com";
+const otp = "123456";
 const strong = "N3w-passw0rd!";
+const goodReset = { email, otp, password: strong, confirmPassword: strong };
 
 function useMailSettings(t) {
   const names = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"];
@@ -17,6 +18,13 @@ function useMailSettings(t) {
     if (previous[index] === undefined) delete process.env[name];
     else process.env[name] = previous[index];
   }));
+}
+
+// Stands in for the two database steps: count the try, then save the password.
+function mockDatabase(t, user) {
+  return t.mock.method(User, "findOneAndUpdate", (filter) =>
+    filter._id ? Promise.resolve(user) : { select: async () => user }
+  );
 }
 
 test("forgot password gives the same kind of answer when no account exists", async (t) => {
@@ -33,35 +41,39 @@ test("forgot password rejects an invalid email", async () => {
   await request(createApp()).post("/api/auth/forgot-password").send({ email: "nope" }).expect(400);
 });
 
-test("reset password rejects malformed tokens, weak and mismatched passwords", async (t) => {
-  const update = t.mock.method(User, "findOneAndUpdate", async () => null);
+test("bad input is refused before it uses up a try", async (t) => {
+  const database = mockDatabase(t, null);
   const app = createApp();
-  const send = (body) => request(app).post("/api/auth/reset-password").send(body).expect(400);
-
-  let response = await send({ token: { $ne: null }, password: strong, confirmPassword: strong });
-  assert.equal(response.body.error, "This reset link is invalid or has expired.");
-  response = await send({ token, password: "weak", confirmPassword: "weak" });
-  assert.match(response.body.error, /^Password must contain/);
-  response = await send({ token, password: strong, confirmPassword: "Different-1" });
-  assert.equal(response.body.error, "Password and confirm password do not match.");
-  assert.equal(update.mock.callCount(), 0);
+  const cases = [
+    [{ ...goodReset, email: { $ne: null } }, /valid email/],
+    [{ ...goodReset, otp: "12" }, /6-digit code/],
+    [{ ...goodReset, password: "weak", confirmPassword: "weak" }, /^Password must contain/],
+    [{ ...goodReset, confirmPassword: "Different-1" }, /do not match/]
+  ];
+  for (const [body, expected] of cases) {
+    const response = await request(app).post("/api/auth/reset-password").send(body).expect(400);
+    assert.match(response.body.error, expected);
+  }
+  assert.equal(database.mock.callCount(), 0);
 });
 
-test("reset password looks up the hashed token, checks expiry and ends sessions", async (t) => {
-  const update = t.mock.method(User, "findOneAndUpdate", async () => ({ id: "1" }));
-  await request(createApp())
-    .post("/api/auth/reset-password")
-    .send({ token, password: strong, confirmPassword: strong })
-    .expect(200);
+test("a wrong code is counted and does not change the password", async (t) => {
+  const database = mockDatabase(t, { _id: "1", resetOtpHash: await bcrypt.hash("654321", 4) });
+  await request(createApp()).post("/api/auth/reset-password").send(goodReset).expect(400);
 
-  const [filter, { $set }] = update.mock.calls[0].arguments;
-  assert.equal(filter.resetTokenHash, hashResetToken(token));
-  assert.ok(filter.resetExpiresAt.$gt instanceof Date);
+  assert.equal(database.mock.callCount(), 1);
+  const [filter, update] = database.mock.calls[0].arguments;
+  assert.deepEqual(filter.resetOtpAttempts, { $lt: 5 });
+  assert.ok(filter.resetOtpExpiresAt.$gt instanceof Date);
+  assert.deepEqual(update, { $inc: { resetOtpAttempts: 1 } });
+});
+
+test("the right code saves the new password, clears the code and ends sessions", async (t) => {
+  const database = mockDatabase(t, { _id: "1", resetOtpHash: await bcrypt.hash(otp, 4) });
+  await request(createApp()).post("/api/auth/reset-password").send(goodReset).expect(200);
+
+  const { $set } = database.mock.calls[1].arguments[1];
   assert.equal(await bcrypt.compare(strong, $set.passwordHash), true);
-  assert.equal($set.resetTokenHash, null);
+  assert.equal($set.resetOtpHash, null);
   assert.equal($set.refreshTokenHash, null);
-});
-
-test("reset links keep the token after the # so servers never receive it", () => {
-  assert.equal(new URL(buildResetLink(token)).hash, `#reset-password=${token}`);
 });
