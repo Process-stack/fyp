@@ -1,19 +1,28 @@
-import { useState, type FormEvent } from "react";
-import { resetPassword } from "../services/auth";
+import { useEffect, useState, type FormEvent } from "react";
+import { forgotPassword, resetPassword } from "../services/auth";
 import { getPasswordError } from "../services/passwordRules";
 import AuthLayout from "./AuthLayout";
 
+// Matches RESEND_COOLDOWN_MS on the server.
+const RESEND_SECONDS = 60;
+
 type Props = {
-  token: string;
+  email: string;
+  message: string;
   onDone: (message: string) => void;
-  onRequestNewLink: () => void;
+  onBackToLogin: () => void;
 };
 
-export default function ResetPassword({ token, onDone, onRequestNewLink }: Props) {
+export default function ResetPassword({ email, message, onDone, onBackToLogin }: Props) {
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(message);
   const [busy, setBusy] = useState(false);
-  // An incomplete link is caught here; a used or expired one by the server.
-  const [linkInvalid, setLinkInvalid] = useState(!/^[a-f0-9]{64}$/.test(token));
+  const [wait, setWait] = useState(RESEND_SECONDS);
+
+  useEffect(() => {
+    const timer = setInterval(() => setWait((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,6 +30,7 @@ export default function ResetPassword({ token, onDone, onRequestNewLink }: Props
     const password = String(data.get("password"));
     const confirmPassword = String(data.get("confirmPassword"));
 
+    setNotice("");
     const passwordError = getPasswordError(password);
     if (passwordError) return setError(passwordError);
     if (password !== confirmPassword) return setError("Passwords don’t match.");
@@ -28,48 +38,69 @@ export default function ResetPassword({ token, onDone, onRequestNewLink }: Props
     setError("");
     setBusy(true);
     try {
-      onDone((await resetPassword(token, password, confirmPassword)).message);
+      onDone((await resetPassword(email, String(data.get("otp")), password, confirmPassword)).message);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Couldn’t change your password. Try again.";
-      if (/reset link/i.test(message)) setLinkInvalid(true);
-      else setError(message);
+      setError(err instanceof Error ? err.message : "Couldn’t change your password. Try again.");
     } finally {
       setBusy(false);
     }
   }
 
-  if (linkInvalid) {
-    return (
-      <AuthLayout>
-        <h1>Invalid reset link</h1>
-        <p className="sub">This link is incomplete, already used or older than 15 minutes.</p>
-        <form onSubmit={(e) => { e.preventDefault(); onRequestNewLink(); }}>
-          <button className="submit">Request a new link</button>
-        </form>
-      </AuthLayout>
-    );
+  async function handleResend() {
+    setError("");
+    setNotice("");
+    setBusy(true);
+    try {
+      setNotice((await forgotPassword(email)).message);
+      setWait(RESEND_SECONDS);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn’t send a new code. Try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <AuthLayout>
       <h1>Choose a new password</h1>
       <p className="sub">
-        Use at least 8 characters with upper and lower case letters, a number and a special character.
+        Enter the code sent to <strong className="otp-email">{email}</strong>.
       </p>
       <form onSubmit={handleSubmit}>
+        {notice && <p className="success" role="status">{notice}</p>}
+        <label className="field">
+          6-digit code
+          <input
+            className="otp-code"
+            name="otp"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            placeholder="000000"
+            required
+          />
+        </label>
         <label className="field">
           New password
-          <input name="password" type="password" autoComplete="new-password" required />
+          <input name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" required />
         </label>
         <label className="field">
           Confirm new password
-          <input name="confirmPassword" type="password" autoComplete="new-password" required />
+          <input name="confirmPassword" type="password" autoComplete="new-password" placeholder="Re-enter your password" required />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save new password"}
+          {busy ? "Please wait…" : "Save new password"}
         </button>
       </form>
+      <p className="foot">
+        {wait > 0 ? `You can ask for a new code in ${wait}s. ` : (
+          <><button type="button" className="switch" disabled={busy} onClick={handleResend}>Send a new code</button>{" · "}</>
+        )}
+        <button type="button" className="switch" onClick={onBackToLogin}>Back to log in</button>
+      </p>
     </AuthLayout>
   );
 }

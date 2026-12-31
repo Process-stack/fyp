@@ -2,21 +2,24 @@ import { useState, type FormEvent } from "react";
 import { forgotPassword } from "../services/auth";
 import AuthLayout from "./AuthLayout";
 
-export default function ForgotPassword({ onBackToLogin }: { onBackToLogin: () => void }) {
+type Props = {
+  onCodeSent: (email: string, message: string) => void;
+  onBackToLogin: () => void;
+};
+
+export default function ForgotPassword({ onCodeSent, onBackToLogin }: Props) {
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email"));
+    const email = String(new FormData(e.currentTarget).get("email")).trim();
     setError("");
-    setNotice("");
     setBusy(true);
     try {
-      setNotice((await forgotPassword(email)).message);
+      onCodeSent(email, (await forgotPassword(email)).message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn’t send the link. Try again.");
+      setError(err instanceof Error ? err.message : "Couldn’t send the code. Try again.");
     } finally {
       setBusy(false);
     }
@@ -25,7 +28,7 @@ export default function ForgotPassword({ onBackToLogin }: { onBackToLogin: () =>
   return (
     <AuthLayout>
       <h1>Forgot your password?</h1>
-      <p className="sub">Enter your email and we’ll send you a link to choose a new one.</p>
+      <p className="sub">Enter your email and we’ll send you a 6-digit code.</p>
       <form onSubmit={handleSubmit}>
         <label className="field">
           Email
@@ -38,9 +41,8 @@ export default function ForgotPassword({ onBackToLogin }: { onBackToLogin: () =>
           />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
-        {notice && <p className="success" role="status">{notice}</p>}
         <button className="submit" disabled={busy}>
-          {busy ? "Sending…" : "Send reset link"}
+          {busy ? "Sending…" : "Send code"}
         </button>
       </form>
       <p className="foot">

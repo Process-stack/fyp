@@ -60,11 +60,12 @@ export async function forgotPassword(email: string): Promise<{ message: string }
 }
 
 export async function resetPassword(
-  token: string,
+  email: string,
+  otp: string,
   password: string,
   confirmPassword: string,
 ): Promise<{ message: string }> {
-  return send("reset-password", { token, password, confirmPassword });
+  return send("reset-password", { email, otp, password, confirmPassword });
 }
 
 export const SESSION_EXPIRED = "session-expired";
