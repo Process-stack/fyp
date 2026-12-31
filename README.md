@@ -29,8 +29,8 @@ The fairness tool performs a *within-resume name-masking sensitivity check*. It 
 - `POST /api/auth/verify-otp` — JSON `{ "email": "...", "otp": "123456" }`; marks the account verified and returns `{ "verified": true, "isVerified": true, "email": "..." }`.
 - `POST /api/auth/resend-otp` — JSON `{ "email": "..." }`; sends a fresh OTP for an unverified account with a 20-second cooldown and rate limiting, returning `{ "email": "...", "isVerified": false, "message": "..." }`.
 - `POST /api/auth/login` — JSON `{ "email": "...", "password": "..." }`.
-- `POST /api/auth/forgot-password` — JSON `{ "email": "..." }`; emails a reset link that works once and expires in 15 minutes (at most one a minute). The response is the same whether or not the account exists.
-- `POST /api/auth/reset-password` — JSON `{ "token": "...", "password": "...", "confirmPassword": "..." }`; saves the new password and stops other devices from renewing their session. An access token issued earlier still works until it expires (one day at most).
+- `POST /api/auth/forgot-password` — JSON `{ "email": "..." }`; emails a 6-digit code that works once, expires in 10 minutes and allows 5 tries (at most one email a minute). The response is the same whether or not the account exists.
+- `POST /api/auth/reset-password` — JSON `{ "email": "...", "otp": "123456", "password": "...", "confirmPassword": "..." }`; saves the new password and stops other devices from renewing their session. An access token issued earlier still works until it expires (one day at most).
 - `POST /api/auth/refresh` — rotates the refresh token and issues a new access token.
 - `POST /api/auth/logout` — revokes the current refresh token and clears auth cookies.
 - `GET /api/auth/me` — returns the signed-in user's profile.
@@ -39,7 +39,7 @@ The access JWT expires after one day; the refresh JWT expires after seven days a
 
 Passwords are bcrypt-hashed before storage; password hashes and refresh-token hashes are excluded from normal user queries. Registration always assigns the `user` role. Set independent, random `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values before using authentication.
 
-Registration OTPs expire after 3 minutes (180 seconds) by default and are stored only as a hash. Reset links use `APP_URL` from `server/.env` (default `http://localhost:5173`); set it to the public address when deployed. Set `OTP_TTL_SECONDS` in `server/.env` to change the lifetime. When a code expires, `POST /api/auth/resend-otp` issues a new one (20-second cooldown), and the OTP screen shows a **Resend verification code** button.
+Registration OTPs expire after 3 minutes (180 seconds) by default and are stored only as a hash. Set `OTP_TTL_SECONDS` in `server/.env` to change the lifetime. When a code expires, `POST /api/auth/resend-otp` issues a new one (20-second cooldown), and the OTP screen shows a **Resend verification code** button.
 
 ## Privacy and safety
 

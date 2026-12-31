@@ -65,5 +65,6 @@ Each week runs Monday to Sunday. Its code is built, tested and pushed on the Fri
 
 ## Notes for the report
 
+- Password reset uses an emailed 6-digit code, not the link in the proposal wireframes. Update those two wireframes ("Send reset link" and "Invalid reset link") and explain the change.
 - Report: record why the build differs from the proposal (libraries, data model, files not stored).
 - Check every reference in the proposal against its source before reusing it.
