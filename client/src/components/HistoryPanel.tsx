@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock3, Trash2 } from "lucide-react";
+import { ArrowUpRight, Clock3, Lock, Trash2 } from "lucide-react";
 
 function formatDate(value) {
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
@@ -26,6 +26,7 @@ export default function HistoryPanel({ items, selectedId, compareIds, loading, o
               <input
                 type="checkbox"
                 aria-label={`Select ${item.filename} for comparison`}
+                disabled={item.locked}
                 checked={compareIds.includes(item._id)}
                 onChange={() => onToggleCompare(item._id)}
               />
@@ -33,7 +34,9 @@ export default function HistoryPanel({ items, selectedId, compareIds, loading, o
                 <span className="history-file">{item.filename}</span>
                 <span className="history-date"><Clock3 size={12} /> {formatDate(item.createdAt)}</span>
               </button>
-              <strong className="history-score">{item.score}<small>/100</small></strong>
+              <strong className="history-score">
+                {item.locked ? <Lock size={15} aria-label="Locked" /> : <>{item.score}<small>/100</small></>}
+              </strong>
               <button className="icon-button" aria-label={`Delete ${item.filename}`} title="Delete analysis" onClick={() => onDelete(item._id)}>
                 <Trash2 size={15} />
               </button>

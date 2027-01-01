@@ -1,4 +1,4 @@
-import { AlertCircle, Check, Download, FileSearch, Scale, Sparkles } from "lucide-react";
+import { AlertCircle, Check, Download, FileSearch, Lock, Scale, Sparkles } from "lucide-react";
 import ScoreRing from "./ScoreRing";
 
 const pillarNames = {
@@ -36,6 +36,17 @@ export default function AnalysisResults({
         <h2>Your analysis will appear here</h2>
         <p>Upload a resume and add a job description to see the score, evidence, and improvement areas.</p>
         <div className="empty-trust"><Check size={15} /> Transparent, explainable scoring</div>
+      </section>
+    );
+  }
+
+  // The server sends no score or details for a locked result, so there is nothing else to show.
+  if (analysis.locked) {
+    return (
+      <section className="empty-results" role="status">
+        <div className="empty-icon"><Lock size={22} /></div>
+        <h2>This result is locked</h2>
+        <p>You have used your free analysis. “{analysis.filename}” is saved and opens when your account has a plan.</p>
       </section>
     );
   }
