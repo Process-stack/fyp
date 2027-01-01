@@ -124,12 +124,11 @@ test("resume upload rejects unsupported extensions before analysis", async () =>
   assert.equal(response.body.error, "Only PDF and DOCX resumes are supported.");
 });
 
-test("analysis routes require a signed-in user", async () => {
+test("private analysis routes require a signed-in user", async () => {
   const app = createApp();
   const id = "64b000000000000000000002";
   const calls = [
     ["get", "/api/analyses"],
-    ["post", "/api/analyses"],
     ["post", "/api/analyses/compare"],
     ["get", `/api/analyses/${id}`],
     ["delete", `/api/analyses/${id}`],

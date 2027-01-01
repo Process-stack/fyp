@@ -30,6 +30,26 @@
       "key": "otp",
       "value": "123456",
       "type": "string"
+    },
+    {
+      "key": "guestAnalysisId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lockedId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "unlimited",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "64b000000000000000000001",
+      "type": "string"
     }
   ],
   "item": [
@@ -68,6 +88,232 @@
               "  pm.response.to.have.status(200);",
               "});"
             ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest",
+      "description": "Free use without an account. Clear the localhost cookies first, so you start as a new guest. Choose a CV file in both analysis requests. Guests can make 5 analyses a day from one IP address.",
+      "item": [
+        {
+          "name": "Plans",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Payment is a demo', function () {",
+                  "  pm.expect(pm.response.json().demo).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans"
+              ]
+            },
+            "description": "Shows the plans. Public. Payment is a demo.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Guest first analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set('guestAnalysisId', pm.response.json().analysis._id);",
+                  "pm.test('Result is open', function () {",
+                  "  pm.expect(pm.response.json().analysis.score).to.be.within(0, 100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses"
+              ]
+            },
+            "description": "A guest's first analysis is free and open. It is deleted after 24 hours unless the guest logs in.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": [],
+                  "description": "PDF or DOCX resume"
+                },
+                {
+                  "key": "jobDescription",
+                  "type": "text",
+                  "value": "A sufficiently long job description to validate the request."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Guest reads the analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Result is open', function () {",
+                  "  pm.expect(pm.response.json().analysis.score).to.be.within(0, 100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{guestAnalysisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{guestAnalysisId}}"
+              ]
+            },
+            "description": "Works only with the guest cookie that made the analysis.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Guest download needs login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{guestAnalysisId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{guestAnalysisId}}",
+                "report"
+              ]
+            },
+            "description": "Downloads always need an account.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Guest second analysis is locked",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Result is locked and has no score', function () {",
+                  "  const { analysis } = pm.response.json();",
+                  "  pm.expect(analysis.locked).to.equal(true);",
+                  "  pm.expect(analysis).to.not.have.property('score');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses"
+              ]
+            },
+            "description": "The server does not send the details of a locked result.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": [],
+                  "description": "PDF or DOCX resume"
+                },
+                {
+                  "key": "jobDescription",
+                  "type": "text",
+                  "value": "A sufficiently long job description to validate the request."
+                }
+              ]
+            }
           }
         }
       ]
@@ -535,6 +781,311 @@
       ]
     },
     {
+      "name": "Free use and plans",
+      "description": "Run after Login, with a new account. If the account already has a plan, the tests expect open results instead.",
+      "item": [
+        {
+          "name": "Free use left",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.collectionVariables.set('unlimited', String(pm.response.json().access.unlimited));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/subscription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                "subscription"
+              ]
+            },
+            "description": "Shows the free uses left and the active plan."
+          }
+        },
+        {
+          "name": "Guest analysis is now in the account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Result is open', function () {",
+                  "  pm.expect(pm.response.json().analysis.score).to.be.within(0, 100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{guestAnalysisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{guestAnalysisId}}"
+              ]
+            },
+            "description": "Login moved the guest's analysis into the account."
+          }
+        },
+        {
+          "name": "First download is free",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{guestAnalysisId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{guestAnalysisId}}",
+                "report"
+              ]
+            },
+            "description": "Each account has one free download."
+          }
+        },
+        {
+          "name": "Second download needs a plan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const unlimited = pm.collectionVariables.get('unlimited') === 'true';",
+                  "pm.test('Status matches the plan of this account', function () {",
+                  "  pm.response.to.have.status(unlimited ? 200 : 402);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{guestAnalysisId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{guestAnalysisId}}",
+                "report"
+              ]
+            },
+            "description": "402 means a plan is needed."
+          }
+        },
+        {
+          "name": "Next analysis is locked",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const { analysis } = pm.response.json();",
+                  "pm.collectionVariables.set('lockedId', analysis._id);",
+                  "const unlimited = pm.collectionVariables.get('unlimited') === 'true';",
+                  "pm.test('Locked without a plan', function () {",
+                  "  pm.expect(analysis.locked).to.equal(!unlimited);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses"
+              ]
+            },
+            "description": "The guest analysis used up the free one, so this result is locked. Choose a CV file first.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "resume",
+                  "type": "file",
+                  "src": [],
+                  "description": "PDF or DOCX resume"
+                },
+                {
+                  "key": "jobDescription",
+                  "type": "text",
+                  "value": "A sufficiently long job description to validate the request."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Locked report is refused",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const unlimited = pm.collectionVariables.get('unlimited') === 'true';",
+                  "pm.test('Status matches the plan of this account', function () {",
+                  "  pm.response.to.have.status(unlimited ? 200 : 402);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{lockedId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{lockedId}}",
+                "report"
+              ]
+            },
+            "description": "A locked result cannot be downloaded."
+          }
+        },
+        {
+          "name": "Subscribe (demo payment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const unlimited = pm.collectionVariables.get('unlimited') === 'true';",
+                  "pm.test('Status matches the plan of this account', function () {",
+                  "  pm.response.to.have.status(unlimited ? 409 : 201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/plans/subscription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans",
+                "subscription"
+              ]
+            },
+            "description": "Demo only: no real money, and no card details. An account with a plan gets 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"monthly\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Locked result is now open",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Result is open', function () {",
+                  "  pm.expect(pm.response.json().analysis.score).to.be.within(0, 100);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/analyses/{{lockedId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "analyses",
+                "{{lockedId}}"
+              ]
+            },
+            "description": "A plan opens the locked results."
+          }
+        }
+      ]
+    },
+    {
       "name": "Analyses",
       "item": [
         {
@@ -619,7 +1170,7 @@
                 "analyses"
               ]
             },
-            "description": "Uploads a PDF/DOCX resume plus a job description and returns deterministic scores with sentence-level evidence."
+            "description": "Uploads a PDF/DOCX resume plus a job description and returns deterministic scores with sentence-level evidence. Needs a plan after the free analysis is used: run Subscribe first."
           }
         },
         {
@@ -902,6 +1453,130 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "Run with a normal account (role \"user\"). Listing users needs employee, admin or super admin; changing a role needs admin or super admin.",
+      "item": [
+        {
+          "name": "Update My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Target job title is saved', function () {",
+                  "  pm.expect(pm.response.json().user.profile.targetJobTitle).to.equal('Data Analyst');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "profile"
+              ]
+            },
+            "description": "Saves the details a user may edit on their own profile.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetJobTitle\": \"Data Analyst\",\n  \"experienceLevel\": \"entry\",\n  \"skills\": [\n    \"Python\",\n    \"SQL\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Users is refused for a normal account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Log in as staff to see the list (200)."
+          }
+        },
+        {
+          "name": "Change Role is refused for a normal account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}",
+                "role"
+              ]
+            },
+            "description": "Log in as an admin and set userId to change a role (200).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"employee\",\n  \"staffProfile\": {\n    \"employeeId\": \"E-100\",\n    \"department\": \"IT\",\n    \"jobTitle\": \"Reviewer\"\n  }\n}"
+            }
+          }
         }
       ]
     }

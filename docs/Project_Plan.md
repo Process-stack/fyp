@@ -8,6 +8,7 @@ Each week runs Monday to Sunday. Its code is built, tested and pushed on the Fri
 
 - Backend: JavaScript (`.js`). Frontend: TypeScript React (`.tsx`, `.ts`).
 - One commit per task: `feat(backend): week N - ...` or `feat(frontend): week N - ...` (`fix`, `test` or `docs` where that fits better).
+- Push backend work to the `backend` branch and frontend work to the `frontend` branch. Merge them into `master` with pull requests.
 - Commit on the day the work is done. No backdating.
 - Before every push: `npm test` and `npm run build` pass, and no `.env`, lock files or university documents are staged.
 
@@ -48,9 +49,9 @@ Each week runs Monday to Sunday. Its code is built, tested and pushed on the Fri
 - [x] Week 2 backend: forgot and reset password (done early, 31 Dec)
 - [x] Week 2 frontend: forgot and reset password screens (done early, 31 Dec)
 - [x] Week 2 update: Mongoose 9, all earlier features retested (done early, 31 Dec)
-- [ ] Week 2 extra backend: free-use limits, locked results, plans and demo payment (8 Jan)
+- [x] Week 2 extra backend: free-use limits, locked results, plans and demo payment (done early, 1 Jan)
 - [ ] Week 2 extra frontend: guest analysis, login on download, blurred result with plans (8 Jan)
-- [ ] Week 2 extra tests: every free-use rule (8 Jan)
+- [x] Week 2 extra tests: every free-use rule on the server, and Postman (done early, 1 Jan)
 
 ## Free use and subscription (added 1 January)
 

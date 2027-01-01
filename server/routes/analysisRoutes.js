@@ -11,7 +11,8 @@ import {
   requestAdvisory,
   runFairnessAudit
 } from "../controllers/analysisController.js";
-import { authenticate } from "../middleware/authenticate.js";
+import { GUEST_ANALYSES_PER_IP } from "../config/plans.js";
+import { authenticate, authenticateOrGuest } from "../middleware/authenticate.js";
 
 const router = Router();
 const maxUploadMb = Number(process.env.MAX_UPLOAD_MB || 10);
@@ -46,15 +47,27 @@ const advisoryLimiter = rateLimit({
   message: { error: "Advisory request limit reached. Try again later." }
 });
 
-// Every analysis belongs to a signed-in user. This runs before the upload is read.
+const guestLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  limit: GUEST_ANALYSES_PER_IP,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: (req) => Boolean(req.auth),
+  skipFailedRequests: true,
+  message: { error: "Guest analysis limit reached for today. Log in to continue." }
+});
+
+// Guests can make an analysis and see its result. These checks run before the upload is read.
+router.post("/", authenticateOrGuest, guestLimiter, upload.single("resume"), createAnalysis);
+router.get("/:id", authenticateOrGuest, getAnalysis);
+router.post("/:id/fairness", authenticateOrGuest, runFairnessAudit);
+
+// Everything else needs an account.
 router.use(authenticate);
-router.post("/", upload.single("resume"), createAnalysis);
 router.get("/", listAnalyses);
 router.post("/compare", compareAnalyses);
 router.get("/:id/report", downloadReport);
-router.post("/:id/fairness", runFairnessAudit);
 router.post("/:id/advisory", advisoryLimiter, requestAdvisory);
-router.get("/:id", getAnalysis);
 router.delete("/:id", deleteAnalysis);
 
 export default router;

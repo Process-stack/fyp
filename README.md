@@ -41,9 +41,24 @@ Passwords are bcrypt-hashed before storage; password hashes and refresh-token ha
 
 Registration OTPs expire after 3 minutes (180 seconds) by default and are stored only as a hash. Set `OTP_TTL_SECONDS` in `server/.env` to change the lifetime. When a code expires, `POST /api/auth/resend-otp` issues a new one (20-second cooldown), and the OTP screen shows a **Resend verification code** button.
 
+## Free use and plans
+
+| Who | Analysis | PDF download |
+|---|---|---|
+| Guest | First one open, later ones locked | Needs login |
+| Account without a plan | One open (a guest analysis uses it up), later ones locked | One |
+| Account with a plan, admin, super admin | No limit | No limit |
+
+- The server decides what is locked. A locked analysis is sent with only its ID, file name and date, plus `locked: true`. Report, fairness, advisory and compare requests on it return `402`.
+- A guest is remembered by a random ID in an HttpOnly cookie. Login moves the guest's analyses into the account.
+- Guest analyses are deleted after 24 hours unless they move into an account. MongoDB does this with a TTL index, which can take about a minute longer.
+- Guests can make 5 analyses a day from one IP address. Known limit: clearing cookies makes a new guest until that number is reached. The count is kept in memory, so restarting the API resets it. Behind a proxy, set Express `trust proxy` so that visitors do not share one address.
+- **Payment is a demo.** No real money is taken and no card details are asked for or stored.
+- Limits, plan names and prices are in `server/config/plans.js`.
+
 ## Privacy and safety
 
-Analysis endpoints require a signed-in user, and each analysis is visible only to the account that created it. Analyses saved before ownership was added have no owner and are not listed for anyone. Do not upload real applicants' resumes without consent, a retention/deletion policy, and a privacy/security review. Extracted resume text and analysis results are stored in MongoDB so history, fairness checks, and advisory remain available. Uploaded files are processed in memory and are not written to `server/uploads`.
+A guest's analysis can be opened only with the cookie of the browser that made it. History, comparison, reports and advisory require a signed-in user, and each saved analysis is visible only to the account that created it. Analyses saved before ownership was added have no owner and are not listed for anyone. Do not upload real applicants' resumes without consent, a retention/deletion policy, and a privacy/security review. Extracted resume text and analysis results are stored in MongoDB so history, fairness checks, and advisory remain available. Uploaded files are processed in memory and are not written to `server/uploads`.
 
 The advisory is disabled unless `OPENAI_API_KEY` is configured and the user explicitly requests it. That action sends the saved resume text and job description to the configured OpenAI API; do not enable it for sensitive data without appropriate consent and governance. Its output is non-authoritative and does not change deterministic scores.
 
@@ -51,7 +66,10 @@ The advisory is disabled unless `OPENAI_API_KEY` is configured and the user expl
 
 - `GET /api/health` — service/database status
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout`, `GET /api/auth/me` — registration and cookie-based authentication
-- `POST /api/analyses` — multipart `resume` + `jobDescription`; optional JSON `weights`
+- `POST /api/analyses` — multipart `resume` + `jobDescription`; optional JSON `weights`; works with or without login
+- `GET /api/plans` — plans and the demo payment notice
+- `GET /api/plans/subscription` — free uses left and the active plan
+- `POST /api/plans/subscription` — JSON `{ "planId": "monthly" }`; starts a plan with the demo payment
 - `GET /api/analyses` and `GET /api/analyses/:id` — persisted history and details
 - `DELETE /api/analyses/:id` — remove an analysis
 - `POST /api/analyses/:id/fairness` — compute name-masking sensitivity audit
@@ -61,6 +79,6 @@ The advisory is disabled unless `OPENAI_API_KEY` is configured and the user expl
 
 ## Postman
 
-Import `postman/ResumeLens.postman_collection.json` into Postman. Set the `baseUrl` collection variable to the API address (`http://localhost:5001` locally). The **Register** request shows `isVerified: false` in its 201 example response; after running **Verify OTP** with the emailed code, the account is verified and **Login** succeeds. Every request has tests, so the Collection Runner shows pass or fail; choose a CV file in **Create Analysis** first. Successful login/refresh responses expose an `accessToken` that the other requests send automatically via the `accessToken` collection variable.
+Import `postman/ResumeLens.postman_collection.json` into Postman. Set the `baseUrl` collection variable to the API address (`http://localhost:5001` locally). The **Register** request shows `isVerified: false` in its 201 example response; after running **Verify OTP** with the emailed code, the account is verified and **Login** succeeds. Every request has tests, so the Collection Runner shows pass or fail; choose a CV file in **Create Analysis** and the three other upload requests first. Run the folders from top to bottom with a new account and no localhost cookies. Successful login/refresh responses expose an `accessToken` that the other requests send automatically via the `accessToken` collection variable.
 
 `npm test` runs server tests; `npm run build` validates the frontend.
