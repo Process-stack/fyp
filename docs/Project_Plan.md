@@ -91,7 +91,7 @@ Password reset was finished early, so the 8 January slot is used for this. The 1
 
 ## Notes for the report
 
-- Free use and subscription is not in the proposal. Confirm it with the supervisor and explain why it was added.
+- Free use and subscription is not in the proposal. The supervisor agreed to it in a meeting (meeting date: to be added). Explain in the report why it was added.
 - Password reset uses an emailed 6-digit code, not the link in the proposal wireframes. Update those two wireframes ("Send reset link" and "Invalid reset link") and explain the change.
 - Report: record why the build differs from the proposal (libraries, data model, files not stored).
 - Check every reference in the proposal against its source before reusing it.
