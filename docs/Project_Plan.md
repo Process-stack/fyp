@@ -22,6 +22,7 @@ Each week runs Monday to Sunday. Its code is built, tested and pushed on the Fri
 |---|---|---|---|---|
 | 1 (1 Jan) | Foundation | Require login on analysis routes; users own their analyses | Handle expired sessions; check logged-in screens | Fix faults in keyword matching, sign-up and Postman (done 30 Dec) |
 | 2 (8 Jan) | Foundation | Forgot and reset password | Forgot and reset password screens | Upgrade Mongoose to 9 (security advisories) and retest |
+| 2 extra (8 Jan) | Free use and subscription | Free-use limits for guests and accounts; locked results; plans and demo payment | Guest analysis, login on download, blurred result with plans on top | Tests and Postman requests for every free-use rule |
 | 3 (15 Jan) | Ingestion | Parse resume text into structured sections | Show parsed sections | Tests with varied CV files; ask the supervisor to confirm scope and how AI use is declared |
 | 4 (22 Jan) | Ingestion | Scanned, damaged and locked file handling with tests | Clear upload errors and progress | Dataset: collect CV and job pairs 1 to 10; ask a recruitment practitioner to help |
 | 5 (29 Jan) | Keywords | Keyword priority values, density metric and BM25 tests | Missing keywords ranked by priority; density view | Write the implementation section for ingestion and keywords |
@@ -47,6 +48,30 @@ Each week runs Monday to Sunday. Its code is built, tested and pushed on the Fri
 - [x] Week 2 backend: forgot and reset password (done early, 31 Dec)
 - [x] Week 2 frontend: forgot and reset password screens (done early, 31 Dec)
 - [x] Week 2 update: Mongoose 9, all earlier features retested (done early, 31 Dec)
+- [ ] Week 2 extra backend: free-use limits, locked results, plans and demo payment (8 Jan)
+- [ ] Week 2 extra frontend: guest analysis, login on download, blurred result with plans (8 Jan)
+- [ ] Week 2 extra tests: every free-use rule (8 Jan)
+
+## Free use and subscription (added 1 January)
+
+Password reset was finished early, so the 8 January slot is used for this. The 1 May finish date does not change.
+
+| Step | Who | What happens |
+|---|---|---|
+| 1 | Guest, first analysis | Full result on screen, without an account |
+| 2 | Guest clicks Download | Login or sign-up opens; the same analysis then moves into the account |
+| 3 | Logged in, first download | The PDF report of that analysis downloads, once |
+| 4 | Any later analysis without a plan | The whole result is blurred and the subscription plans show on top |
+| 5 | Any later download without a plan | The subscription plans show |
+| 6 | Subscribed | Unlimited analyses and downloads; blurred results open |
+
+- Each account has one free analysis and one free download. An analysis made as a guest uses up the free analysis.
+- The server decides what is locked and does not send the locked details. Blurring alone could be removed in the browser's developer tools.
+- A guest is remembered by a random ID in an HttpOnly cookie, with a limit per IP address. Clearing cookies can get round the cookie, so record this as a known limit.
+- Guest analyses are deleted after 24 hours unless they move into an account. Say so beside the upload form.
+- This replaces the week 1 rule that every analysis needs login. History, comparison and other users' analyses stay private.
+- Payment is a clearly labelled demo: no real money and no card details are asked for or stored. Plan names and prices sit in one settings file.
+- Admin and super admin accounts have no limits, so the 30-pair evaluation can run.
 
 ## Proposal objectives and where they are met
 
@@ -65,6 +90,7 @@ Each week runs Monday to Sunday. Its code is built, tested and pushed on the Fri
 
 ## Notes for the report
 
+- Free use and subscription is not in the proposal. Confirm it with the supervisor and explain why it was added.
 - Password reset uses an emailed 6-digit code, not the link in the proposal wireframes. Update those two wireframes ("Send reset link" and "Invalid reset link") and explain the change.
 - Report: record why the build differs from the proposal (libraries, data model, files not stored).
 - Check every reference in the proposal against its source before reusing it.
