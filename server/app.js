@@ -5,6 +5,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/authRoutes.js";
 import analysisRoutes from "./routes/analysisRoutes.js";
+import planRoutes from "./routes/planRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -41,6 +42,7 @@ export function createApp() {
   });
   app.use("/api/auth", authRoutes);
   app.use("/api/analyses", analysisRoutes);
+  app.use("/api/plans", planRoutes);
   app.use("/api/users", userRoutes);
   app.use((req, res) => res.status(404).json({ error: "Endpoint was not found." }));
   app.use(errorHandler);

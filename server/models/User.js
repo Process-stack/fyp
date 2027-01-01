@@ -78,6 +78,16 @@ const userSchema = new mongoose.Schema(
     resetOtpExpiresAt: { type: Date, select: false, default: null },
     resetOtpSentAt: { type: Date, select: false, default: null },
     resetOtpAttempts: { type: Number, select: false, default: 0 },
+    // Free uses already taken. Deleting an analysis does not give one back.
+    usage: {
+      analyses: { type: Number, default: 0 },
+      downloads: { type: Number, default: 0 }
+    },
+    subscription: {
+      plan: { type: String },
+      startedAt: { type: Date },
+      expiresAt: { type: Date }
+    },
     profile: { type: profileSchema, default: undefined },
     staffProfile: { type: staffProfileSchema, default: undefined },
     refreshTokenHash: { type: String, select: false, default: null }

@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { User } from "../../models/User.js";
+import { moveGuestAnalyses, readGuestId } from "../../services/access/guests.js";
 import { clearAuthCookies, setAuthCookies } from "../../services/auth/cookies.js";
 import {
   createAuthTokens,
@@ -46,6 +47,7 @@ export async function loginUser(req, res, next) {
     const tokens = createAuthTokens(user);
     user.refreshTokenHash = hashRefreshToken(tokens.refreshToken);
     await user.save();
+    await moveGuestAnalyses(readGuestId(req), user);
     setAuthCookies(res, tokens);
     res.json({ user: publicUser(user), accessToken: tokens.accessToken });
   } catch (error) {

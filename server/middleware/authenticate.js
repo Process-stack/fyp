@@ -1,3 +1,4 @@
+import { readGuestId } from "../services/access/guests.js";
 import { verifyAuthToken } from "../services/auth/tokens.js";
 
 export function authenticate(req, res, next) {
@@ -19,4 +20,15 @@ export function authenticate(req, res, next) {
     }
     next(error);
   }
+}
+
+// For the few routes that also work without an account. Any sign of a login, even an
+// expired one, still goes through authenticate, so a user is never treated as a guest.
+export function authenticateOrGuest(req, res, next) {
+  const { accessToken, refreshToken } = req.cookies ?? {};
+  if (req.get("authorization") !== undefined || accessToken || refreshToken) {
+    return authenticate(req, res, next);
+  }
+  req.guestId = readGuestId(req);
+  next();
 }
