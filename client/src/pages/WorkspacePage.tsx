@@ -180,7 +180,7 @@ function App({ onLogout, user, onProfileUpdated }) {
             <span>Deterministic · Explainable</span>
           </div>
         </div>
-        <a className="nav-item help-link" href="#fairness-info">
+        <a className="nav-item help-link" href="#fairness-info" onClick={() => setView("workspace")}>
           <CircleHelp size={17} /> About this tool
         </a>
         <div className="sidebar-version">Prototype · v1.0</div>
