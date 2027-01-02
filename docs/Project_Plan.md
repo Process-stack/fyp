@@ -51,6 +51,7 @@ Each week runs Monday to Sunday. Its code is built, tested and pushed on the Fri
 - [x] Week 2 update: Mongoose 9, all earlier features retested (done early, 31 Dec)
 - [x] Week 2 extra backend: free-use limits, locked results, plans and demo payment (done early, 1 Jan)
 - [ ] Week 2 extra frontend: guest analysis, login on download, blurred result with plans (8 Jan)
+- [ ] Week 2 extra frontend: a short note under the score saying that it is for this job description only (8 Jan)
 - [x] Week 2 extra tests: every free-use rule on the server, and Postman (done early, 1 Jan)
 
 ## Free use and subscription (added 1 January)
