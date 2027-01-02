@@ -21,6 +21,7 @@ if (!Number.isInteger(maxUploadMb) || maxUploadMb < 1 || maxUploadMb > 50) {
 }
 const upload = multer({
   storage: multer.memoryStorage(),
+  defParamCharset: "utf8", // browsers send file names as UTF-8, e.g. "José.pdf"
   limits: {
     fileSize: maxUploadMb * 1024 * 1024,
     // 50,000 characters can take up to four bytes each in non-English text.
