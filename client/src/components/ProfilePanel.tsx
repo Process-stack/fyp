@@ -75,7 +75,7 @@ export default function ProfilePanel({
           currentJobTitle: form.currentJobTitle.trim(),
           targetJobTitle: form.targetJobTitle.trim(),
           skills: skillsList,
-          ...(form.experienceLevel ? { experienceLevel: form.experienceLevel } : {})
+          experienceLevel: form.experienceLevel // empty clears the saved level
         }
       : {
           phone: form.phone.trim(),
