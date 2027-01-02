@@ -76,7 +76,8 @@ export async function updateMyProfile(req, res, next) {
     const section = user.role === "user" ? "profile" : "staffProfile";
     const updates = {};
     for (const field of SELF_EDITABLE[user.role]) {
-      if (field in body) updates[field] = body[field];
+      // An empty value clears the detail.
+      if (field in body) updates[field] = body[field] === "" ? undefined : body[field];
     }
 
     user[section] = { ...user[section]?.toObject(), ...updates };
